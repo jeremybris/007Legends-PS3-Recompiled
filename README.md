@@ -35,6 +35,13 @@ Then:
 
 Your copy of the game is only read. Saved games lie in `Saved Games\007 Legends` of your Windows user.
 
+### With RecompLauncher
+
+The release carries a [recomplauncher.json](recomplauncher.json), so [RecompLauncher](https://recomplauncher.com) can do
+steps 2 and 3, show the settings and keys on the game's page, and start the game directly. Everything then stays in the
+launcher's folder for the game, saved games too (`recompdata/user`), because that is what it backs up. Saved games from
+`Saved Games\007 Legends` are not taken over.
+
 ### Settings
 
 In the game: **Options, Recomp**, in the main menu and the pause menu. Resolution, frame rate, VSync, fullscreen, frame

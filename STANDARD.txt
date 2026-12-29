@@ -18,7 +18,7 @@
 # Settings and saves always survive an update, a repair and a new setup. The game keeps older copies of its saves to go back to.
 1.9 | open | saves lie in Saved Games, outside the program; no menu to go back to an older one was tried  # eeae4cbc
 # Saved games lie where Windows keeps them: in "Saved Games" of the player's own user folder, in a folder with the game's name. Windows is asked where t
-1.10 | open | Saved Games\007 Legends, asked from Windows; saves of an older version are copied; under RecompLauncher in the folder it gives  # 29a3fec8
+1.10 | open | Saved Games\007 Legends, asked from Windows; saves of an older version are copied; under RecompLauncher in the folder it gives  # 8daa5ac2
 # A folder updates or DLC beside the program: packages (.pkg) and unpacked folders that the player puts there are added to the game at the next start, e
 1.11 | open | the folder is there and a made-up package was added; no real update or DLC of this game was tried, and an update of the program is refused  # c5eba5ab
 # One real, large screenshot for every step, in the order the player does it, with marks on what to click and one or two short sentences. Somebody who h

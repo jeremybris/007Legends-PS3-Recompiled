@@ -12,7 +12,7 @@ with one more permission for DLSS, XeSS and FSR                                 
 The source code of this version, which you may use, change and pass on under that licence:
   the port ............................... https://github.com/jeremybris/007Legends-PS3-Recompiled (tag v0.1.1)
   the toolkit it is built with ........... https://github.com/jeremybris/ps3-porting-playbook
-                                           at commit 78da7c8e83636d5a56c75483d1d386b51911bd29
+                                           at commit 0281248b46c4d87a77d8172fb16c785ed70a54bb
                                            Copyright (C) 2026 Simon3Sarkis and contributors
 
 The setup window, the pause menu, the mouse pointer and the performance overlay come

@@ -126,7 +126,7 @@
     {
       "id": "content",
       "label": "Open Updates or DLC Folder",
-      "help": "Put your own packages (.pkg) or unpacked folders here: the game takes them in at its next start.",
+      "help": "Put your own packages (.pkg) or unpacked folders here: the game takes them in at its next start. Keep your own copies elsewhere: Uninstall deletes this folder.",
       "open": "content"
     },
     {
@@ -1437,7 +1437,7 @@
       "group": "Controls",
       "bindings": {
         "separator": ", ",
-        "max": 2,
+        "max": 4,
         "actions": [
           {
             "label": "Forward",

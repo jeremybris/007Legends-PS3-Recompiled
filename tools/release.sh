@@ -13,4 +13,6 @@ for x in "$d" "$d.zip" "$z" "$z.sha256"; do [ -e "$x" ] && end "$x is there alre
 touch launcher/src/options.cpp      # what the package is made of must not be newer than the program
 python $K/tools/run_queue.py --build --minutes 60 python $K/launcher/build.py program config tests --input-layer --jobs ${JOBS:-5} > analysis/build_release.txt 2>&1 || { grep -nE 'error' analysis/build_release.txt | cut -c1-300; exit 1; }
 powershell -NoProfile -ExecutionPolicy Bypass -File $K/tools/make_release.ps1 -NoZip -LLVM $P -Python "$(cygpath -w "$PY")" > analysis/make_release.txt 2>&1 || { tail -14 analysis/make_release.txt | cut -c1-400; exit 1; }
-tail -4 analysis/make_release.txt | cut -c1-300; python $K/launcher/packaging/make_zip.py "$d" "$z"
+tail -4 analysis/make_release.txt | cut -c1-300; python $K/launcher/packaging/make_zip.py "$d" "$z" || exit 1
+# RecompLauncher wants the file in the repository too: the same one, to be committed before the release
+cmp -s "$d/recomplauncher.json" recomplauncher.json || { cp "$d/recomplauncher.json" recomplauncher.json; echo "recomplauncher.json has changed: commit it"; }

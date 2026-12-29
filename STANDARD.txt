@@ -12,13 +12,13 @@
 # One icon for setup, game, settings program, shortcuts and guide, in all sizes from 16 to 256. Name its maker in the list of licences.
 1.6 | open | an icon of its own, drawn for this port; the person the port is for has not judged it yet  # d78b399c
 # It works from RecompLauncher from an empty folder to the running game (section 9), and just as well without it.
-1.7 | open | recomplauncher.json is made; not tried in RecompLauncher itself  # c112e815
+1.7 | open | recomplauncher.json is made and was tried by a script that does what the launcher does; not in RecompLauncher itself  # c112e815
 # The game's own trophies with their names, pictures and conditions, read from the player's own copy, shown in the game and handed to RecompLauncher. If
 1.8 | open | trophies are read from the player's disc and written; not compared one by one  # 9acba6ea
 # Settings and saves always survive an update, a repair and a new setup. The game keeps older copies of its saves to go back to.
 1.9 | open | saves lie in Saved Games, outside the program; no menu to go back to an older one was tried  # eeae4cbc
 # Saved games lie where Windows keeps them: in "Saved Games" of the player's own user folder, in a folder with the game's name. Windows is asked where t
-1.10 | open | Saved Games\007 Legends, asked from Windows; saves of an older version are copied  # 338e67ff
+1.10 | open | Saved Games\007 Legends, asked from Windows; saves of an older version are copied; under RecompLauncher in the folder it gives  # 29a3fec8
 # A folder updates or DLC beside the program: packages (.pkg) and unpacked folders that the player puts there are added to the game at the next start, e
 1.11 | open | the folder is there and a made-up package was added; no real update or DLC of this game was tried, and an update of the program is refused  # c5eba5ab
 # One real, large screenshot for every step, in the order the player does it, with marks on what to click and one or two short sentences. Somebody who h
@@ -96,7 +96,7 @@
 # The field of view and wide pictures change everything together: world, weapon, hands, sights and marks, in the campaign and in multiplayer. Each camer
 5.12 | open | not there: the picture stays 16:9 with the field of view of the console  # 2489e62a
 # The number 1.0.0 is for the finished, public version only. Everything before it is "test 1", "test 2" and so on. A number is given once: a changed fil
-6.1 | open | this version is 0.1.0 and called an early version  # 84ac95dd
+6.1 | open | this version is 0.1.1 and called an early version  # 84ac95dd
 # Real play by an automatic player, not only timed button presses. Sound is judged by what really goes out.
 6.2 | open | scripts press buttons and look at pictures; no automatic player  # 6b77bb5e
 # Controllers are listed honestly: tried with a real one, with a pretended one, or only known from a list.
@@ -108,7 +108,7 @@
 # The game goes online only when the player asks for a download.
 6.6 | open | no download by the game itself; online calls answer that there is no network  # 1ab88526
 # A release is refused as long as standard.py release GAME_FOLDER doesn't say "ready". Each test version too: standard.py handover GAME_FOLDER has to sa
-6.7 | open | not ready for 1.0.0; that is why this is 0.1.0  # 760bbcc6
+6.7 | open | not ready for 1.0.0; that is why this is 0.1.1  # 760bbcc6
 # The public page says only what is true: what was tried on which hardware, and what isn't there.
 6.8 | open | the page lists what was tested on which PC and what was not  # faa04352
 # The drive stays clean: test installations and old builds go after every release. Sources, notes, recordings and evidence of unsolved faults stay.

@@ -1,5 +1,5 @@
 007 Legends (PlayStation 3) - PC version
-Version 0.1.0, an early version
+Version 0.1.1, an early version
 
 WHAT THIS IS
 This program makes a PC version of the game out of your own copy.
@@ -45,6 +45,9 @@ SETTINGS AND SAVED GAMES
   with "007 Legends Configuration.exe" beside the game. Both change the same
   settings.
 - Saved games: in the Windows folder "Saved Games", in "007 Legends".
+  With RecompLauncher: in its folder for the game, recompdata\user, which it
+  can back up. Version 0.1.0 used "Saved Games" there too: those saves are
+  still in it, but are not taken over.
   They stay when you install a new version.
 - To quit: the square button beside "Back" in the main menu or the pause menu
   (F on the keyboard), or Alt+F4.
@@ -100,7 +103,8 @@ IF SOMETHING GOES WRONG
 
 TO REMOVE IT
 Delete the folder of the game and the shortcuts. Your saved games are in
-"Saved Games" and stay until you delete them yourself.
+"Saved Games" and stay until you delete them yourself. With RecompLauncher they
+lie in the folder of the game: use its own Uninstall, which can keep them.
 
 LICENCES
 See bin\licenses\READ-ME-FIRST.txt. The source code:

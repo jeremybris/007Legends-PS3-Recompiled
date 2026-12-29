@@ -1,0 +1,26 @@
+; The sound engine (MultiStream) works a raw SPU by hand: these loads and stores reach its registers, not memory
+89B7A8 801F0000 device ALWAYS ; state of the mailboxes
+89B7C8 801E0000 device ALWAYS ; mailbox to the PPU
+89B7E8 90090000 device ALWAYS ; signal 2
+89B7F0 801F0000 device ALWAYS ; state of the mailboxes
+89B800 807E0000 device ALWAYS ; mailbox to the PPU
+89B5D0 90890000 device ALWAYS ; signal 2
+8C672C 90090000 device ALWAYS ; address of the next instruction
+8C6748 900B0000 device ALWAYS ; run control
+8C6CC4 90090000 device ALWAYS ; signal 2, in the function for its interrupts, as all below
+8C6CF4 901D0000 device ALWAYS ; signal 2
+8C6D20 900B0000 device ALWAYS ; signal 2
+8C6D80 912B0000 device ALWAYS ; signal 2
+8C6E10 90690000 device ALWAYS ; signal 1
+8C6E3C 90090000 device ALWAYS ; signal 2
+; A job for a raw SPU: the count in its local store has just been raised, so wake it (src/waits.cpp). First a job handed over directly, then one put into a queue of 20
+8C60C8 7C2004AC first ALWAYS
+8C6294 7C2004AC first ALWAYS
+; A shader is opened: the renderer gets it ready in the background (src/game.cpp)
+A47A78 90650000 first ALWAYS
+; The queue of 20 is full: the game sleeps 30 ms before it looks again, here half a millisecond (src/waits.cpp)
+89C2F4 38607530 instead ALWAYS
+; A video is opened: whether its file could be. The first three after the start are the logos of Activision, Eurocom and MGM (src/intro.cpp)
+8D5CD0 7C630774 first ALWAYS
+; The thread that reads the controller pauses 16 ms after each look, about one look a picture at 60 pictures a second; above that the pause follows the frame rate (src/framerate.cpp)
+645CAC 807E0144 first ALWAYS

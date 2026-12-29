@@ -1,0 +1,48 @@
+# How it works and what is known
+
+Addresses are places in the program of the disc version BLUS30983 (`EBOOT.elf`). KIT is the folder that `kit.txt` names.
+
+## What this repository adds to the toolkit
+| File | What it does |
+|---|---|
+| `game.txt` | the program, the system libraries that are translated too, and their checksums |
+| `hooks.txt`, `patches.txt`, `natives.txt` | places in the game's program where the port steps in |
+| `states.inc` | states of the graphics chip learned by playing, so that pipelines are ready before they are needed. Numbers only, nothing of the game |
+| `src/game.cpp` | tells the toolkit what this game needs |
+| `src/framerate.cpp` | 30 to 144 pictures a second |
+| `src/gamemenu.cpp` | "Recomp" in the game's own Options, and "Quit Game" |
+| `src/controls.cpp`, `launcher/src/options.cpp` | keyboard and mouse; the same list for the settings program |
+| `src/intro.cpp` | leaves out the three company logos |
+| `src/waits.cpp` | waits of the raw SPUs that would keep processors busy |
+| `launcher/` | look, texts and settings program of the package for players |
+| `tests/`, `tools/` | hidden test runs with scripted buttons |
+
+## Frame rate
+The game moves on by the time that has passed, in steps of 1/60 s, and asks for its next picture when the display's signal comes. For another rate the signal, the game's frame timers and the steps of its physics follow. The thread that reads the controller pauses 16 ms after each look; above 30 pictures a second it looks twice a picture, or single presses get lost (at 60 about one shot in fifty did). A press that is shorter than one picture can still get lost, for example when the PC is so busy that a picture takes a fifth of a second.
+
+Measured in the first mission on a quiet PC (Intel Arc B390, 1920x1080), with the game's time equal to the clock each time: 30 gives 29.9, 60 gives 59.9, 90 gives 90.0, 120 gives 119.5, and the display's 144 gives 120 to 136. With other programs at work on the PC 120 is not reached: 40 to 100 were seen.
+
+## Control layouts
+The game has seven for walking and four for driving (Options, Controls, Control Layouts); the choice is byte 26 of `66600001.DAT` in the save. "Defaults" gives Havelock (5): R1 fires, L1 aims. In Vesper (0), Aki (1) and Elektra (4) R2 fires, in Vida and Zora L2. In a car the standard is Mr. Bullion: R2 accelerates, L2 brakes. In the game's drawing the upper of two shoulder buttons is R2 or L2. The keys press the buttons of the standard layouts. `tests/fire_test.py` reads the layout from the save.
+
+## White picture beside burning aircraft
+The strength of a lamp's glow is the count of its visible pixels. The game gives the places for these counts to its lamps in turn, so an old count in place of a late one belongs to another lamp. The glow then made the whole picture white. `exact_counts` waits for the right count. Test: `tests/white_test.py`.
+
+## HDR
+The game draws its scene into 8 bits, cut off at white. With HDR it goes into floats beside that, and what lies above white is laid onto the finished picture (`scene_curve`). The game's own glow and colours stay as they are. Test: `tests/hdr_test.py`, with a recorded picture of your own.
+
+## Stutter
+The game packs its shaders into archives of its own, so they are looked at when the game opens them (A47A78) and prepared in the background. In a scripted run of 140 s into the first mission a first start had 4 to 7 pictures over 50 ms, later starts 0 or 1.
+
+## Processors
+Four raw SPUs watch a count of jobs without a pause. Here they sleep until the game raises it: 0.8 to 1.6 of 16 processors in use instead of 6.
+
+## Not tested, not there
+- The game from start to end. Played by a person: the first mission and parts of "Infiltrate Auric Enterprises".
+- Which controllers work (played with one), and vibration.
+- Keyboard and mouse in a mission: only their table, the menus and a controller's buttons were tested.
+- Split screen in play at any frame rate, online play, challenges beyond a look at the menu.
+- Graphics cards other than an Intel Arc B390. Some renderer tests of the toolkit fail on this one.
+- A picture wider than 16:9, upscaling, a camera for photographs.
+- Other editions of the game, updates and DLC. An update that changes the game's program is refused.
+- Comparison with a real console.

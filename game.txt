@@ -1,0 +1,60 @@
+; 007 Legends, PlayStation 3, BLUS30983. Every name is explained in the kit's docs/INTERFACE.md. Check: python KIT/tools/game_file.py, KIT: the folder that kit.txt names
+
+[game]
+title = 007 Legends
+title_id = BLUS30983
+program = 007 Legends
+short_name = 007LegendsPS3
+version = 0.1.0
+icon = icon/game.ico
+edition = the North American edition
+edition_short = North American edition
+what_to_bring = Your own disc of 007 Legends (BLUS30983)
+careful_waits = yes
+
+[program main]
+start = /dev_bdvd/PS3_GAME/USRDIR/EBOOT.BIN
+file = exe/game/EBOOT.elf
+sha1 = 481fe2ea25d20ae85196ef74761bdb6143b9180e
+bytes = 20436488
+from = disc PS3_GAME/USRDIR/EBOOT.BIN
+code = generated/ppu
+hooks = hooks.txt
+patches = patches.txt
+spu = exe/game/spu
+
+[pictures]
+states = states.inc                              ; made by the kit's tools/shader_states.py from what was learned by playing
+
+[spu]
+natives = natives.txt                            ; the loops in which raw SPUs wait for jobs
+
+[system]
+version = 04.93
+
+[library libsre]
+file = exe/system/libsre.prx
+sha1 = ee75dd7808903f9a52a4fc261e5cae1ab07eeb52
+bytes = 239344
+from = system sys/external/libsre.sprx
+place = 2000000
+imports_from = 1000
+
+[library libspurs_jq]
+file = exe/system/libspurs_jq.prx
+sha1 = fca5d36fca50be9ffad22536c8f3f008c044ca51
+bytes = 74864
+from = system sys/external/libspurs_jq.sprx
+place = 2100000
+imports_from = 1200
+
+[data mp3]                                       ; the console's MP3 decoder, which the game's sound engine opens by itself
+file = exe/system/flashMP3.pic
+sha1 = 421bfa0839843c6c917616c96eeae2b7f6fa95bf
+bytes = 69695
+from = system sys/external/flashMP3.pic
+
+[disc]
+longest_name = 60
+sample = 20438920 PS3_GAME/USRDIR/EBOOT.BIN
+sample = 29440 PS3_GAME/USRDIR/DATA/FILELIST.BIN

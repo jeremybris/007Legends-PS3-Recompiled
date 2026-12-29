@@ -1,0 +1,176 @@
+// "Recomp" in the game's own Options menu, in the main menu as in the pause menu: resolution, frame rate and the other settings of this PC version. The game draws and works the rows like its own; each change
+// works at once and is written into user/settings.ini.
+//
+// A page is drawn from a list of rows. A row is a record of 36 bytes: id, type (u16), text id (+8), setting (+16), text id of the explanation (+24), the rest FFFFFFFF. The page has eight places for them; the one of
+// the pause menu leaves out the second, which is never drawn there, so only places that the game has filled are used: seven, so each page of ours has seven rows: the game walks onto an empty place too and stops there.
+// Paper White and Peak Brightness are rows of the game's type 5, its own slider: the bar asks for a part of 1 (ED324), left and right go through EE060. The number stands in the row's name, which gets another text id whenever it changes.
+// "Quit Game" with the square button stands beside "Back" at the bottom of the main menu and of the pause menu: their lists have places for five rows only, all in use. It asks first, in the dialog of the console's system.
+// TMX_TRACE_MENU=1: pages, their rows and the texts go into the log.
+#include "own.h"
+#include "controls.h"
+#include "rate.h"
+#include "hdr.h"
+#include "dialogs.h"
+#include "../../launcher/src/pc_settings.h"                              // the kit's, found from its runtime/src
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <cstring>
+#include <set>
+#include <string>
+#include <thread>
+#include <vector>
+namespace tmx::rt {
+static Own comes, buttons, change, value, draw, text_of, slide, part_of;
+static constexpr u32 OPTIONS = 0x64B00014, SAFE_FRAME_PAGE = 0x64B00165, SAFE_FRAME = 0x71700269, HEADING = 0x49202332, SLOTS = 8;      // the game's
+static constexpr u32 SELECTED = 120, PAGE = 128, FROM = 132, ACTIVE = 100, LEAVING = 101, PRESSED = 1136, ACCEPT = 0x50700760, BACK = 0x50700757;
+static constexpr u32 ROWS = 0x7170F000, SETTINGS = 0x7140F000, TEXTS = 0x492FF000, OUR_HEADING = TEXTS + 0xFFF, ITEM = 36;     // ours; the game has none in these ranges
+static u32 row_at(u32 page, u32 slot) { return page + 416 + slot * 12; }      // the record's address, and at +8 its flags
+static constexpr u32 MAIN_MENU = 0x64B00008, PAUSE_MENU = 0x64B0012A, BACK_TEXT = 0x492001A0;
+enum Kind { CHOICE, OPEN, SAFE, SLIDER }; enum Page { GAMES, RECOMP, RECOMP_DISPLAY, RECOMP_MORE };
+struct Choice { const char *value, *label; };
+struct Row { Page page; const char *label, *help; Kind kind; const char* key; std::vector<Choice> choices; Page opens = GAMES; };
+static const std::vector<Row>& table() {
+    static const std::vector<Choice> off_on = { { "0", "Off" }, { "1", "On" } };
+    static const std::vector<Row> t = {
+        { GAMES, "Recomp", "Resolution, frame rate, HDR and the other settings of the PC version.", OPEN, "", {}, RECOMP },
+        { RECOMP, "Resolution", "How finely the game is drawn. Higher is sharper and needs a faster graphics card.", CHOICE, "resolution", { { "1280x720", "1280 x 720" }, { "1920x1080", "1920 x 1080" }, { "2560x1440", "2560 x 1440" }, { "3840x2160", "3840 x 2160" }, { "display", "Display" } } },
+        { RECOMP, "Frame Rate", "Frames per second. The original runs at 60. Lower it if the game slows down.", CHOICE, "frame_rate", { { "30", "30 fps" }, { "60", "60 fps" }, { "90", "90 fps" }, { "120", "120 fps" }, { "144", "144 fps" }, { "display", "Display" } } },
+        { RECOMP, "VSync", "Waits for the display before showing a frame. OFF can tear.", CHOICE, "vsync", off_on },
+        { RECOMP, "Fullscreen", "OFF runs the game in a window. Alt+Enter or F11 switches at any time.", CHOICE, "screen_mode", off_on },
+        { RECOMP, "Show Frame Rate", "Shows the frames per second in a corner. Advanced adds processor, graphics card and memory. F2 switches at any time.", CHOICE, "overlay", { { "off", "Off" }, { "basic", "On" }, { "advanced", "Advanced" } } },
+        { RECOMP, "HDR and Display", "HDR, paper white, peak brightness, internal resolution and window size.", OPEN, "", {}, RECOMP_DISPLAY },
+        { RECOMP, "More Settings", "Sound, controller, safe frame and start-up.", OPEN, "", {}, RECOMP_MORE },
+        { RECOMP_DISPLAY, "HDR", "Fire, lamps and sparks shine brighter than white. Needs an HDR display and HDR switched on in Windows.", CHOICE, "hdr", off_on },
+        { RECOMP_DISPLAY, "Paper White", "HDR: how bright normal white is, in the game as in its menus. 200 nits is the standard.", SLIDER, "hdr_scene", {} },
+        { RECOMP_DISPLAY, "Peak Brightness", "HDR: the brightest light your display can show. Defaults asks the display itself.", SLIDER, "hdr_peak", {} },
+        { RECOMP_DISPLAY, "HDR Highlights", "HDR: how far fire, lamps and sparks go beyond white.", CHOICE, "hdr_look", { { "faithful", "Low" }, { "middle", "Medium" }, { "strong", "High" } } },
+        { RECOMP_DISPLAY, "HDR Dark Detail", "HDR: lifts the darkest parts. Raise it if your display swallows them.", CHOICE, "hdr_black", { { "0", "Off" }, { "0.2", "20%" }, { "0.4", "40%" }, { "0.6", "60%" }, { "0.8", "80%" }, { "1", "100%" } } },
+        { RECOMP_DISPLAY, "Internal Resolution", "Above 100% the picture is drawn larger and scaled down: smoother edges, more work for the graphics card.", CHOICE, "supersampling", { { "0.5", "50%" }, { "0.75", "75%" }, { "1", "100%" }, { "1.25", "125%" }, { "1.5", "150%" }, { "1.75", "175%" }, { "2", "200%" } } },
+        { RECOMP_DISPLAY, "Window Size", "The size of the window when Fullscreen is OFF.", CHOICE, "window_size", { { "1280x720", "1280 x 720" }, { "1600x900", "1600 x 900" }, { "1920x1080", "1920 x 1080" }, { "2560x1440", "2560 x 1440" } } },
+        { RECOMP_MORE, "Safe Frame", "", SAFE, "", {} },
+        { RECOMP_MORE, "Skip Intro Videos", "Leaves out the company logos when the game starts.", CHOICE, "skip_intro", off_on },
+        { RECOMP_MORE, "Sound", "OFF silences the whole game.", CHOICE, "sound", off_on },
+        { RECOMP_MORE, "Night Mode", "Brings quiet and loud closer together, for playing at a low volume.", CHOICE, "night_mode", off_on },
+        { RECOMP_MORE, "Vibration", "How strongly the controller shakes.", CHOICE, "vibration", { { "0", "Off" }, { "25", "25%" }, { "50", "50%" }, { "75", "75%" }, { "100", "100%" } } },
+        { RECOMP_MORE, "Stick Deadzone", "Ignores small movements of the sticks. Raise it if a worn stick drifts.", CHOICE, "deadzone", { { "0", "Off" }, { "5", "5%" }, { "10", "10%" }, { "15", "15%" }, { "20", "20%" } } },
+    }; return t;
+}
+static const u32 COUNT = 21;
+// What the sliders can be, in nits
+static const std::vector<int>& steps_of(const Row& r) {
+    static const std::vector<int> paper = [] { std::vector<int> v; for (int x = 80; x <= 500; x += 10) v.push_back(x); return v; }(), peak = [] { std::vector<int> v; for (int x = 250; x <= 4000; x += x < 1000 ? 50 : x < 2000 ? 100 : 250) v.push_back(x); return v; }(); return !strcmp(r.key, "hdr_peak") ? peak : paper;
+}
+static size_t nearest(const Row& r) { const std::vector<int>& v = steps_of(r); const float now = !strcmp(r.key, "hdr_peak") ? hdr::peak() : hdr::paper_white(); size_t at = 0; for (size_t i = 0; i < v.size(); i++) if (std::fabs(v[i] - now) < std::fabs(v[at] - now)) at = i; return at; }
+static bool keep_nits(const Row& r, const std::string& v) { const bool ok = pc::keep(r.key, v); return !strcmp(r.key, "hdr_scene") ? pc::keep("hdr_menus", v) || ok : ok; }      // one white for the scene and for what is written on it
+static bool traced() { static const bool on = getenv("TMX_TRACE_MENU") != nullptr; return on; }
+// All of this belongs to the game's main thread, which runs its menus
+static u32 node, items, texts[2 * COUNT], scratch; static Page page; static u32 names[COUNT][2], flip[COUNT]; static std::string named[COUNT]; static u32 theirs[SLOTS + 1], flags[SLOTS + 1];
+static constexpr u32 NAME = 64, NAMES = TEXTS + 0x800;                // a slider's name with its number: two places in turn
+static u32 item(u32 row) { return items + row * ITEM; }
+static const char* words(u32 i) { const Row& r = table()[i / 2]; return i % 2 ? r.help : r.label; }
+static u32 utf16(u32 at, const std::string& s) { for (char x : s) { st16(g + at, (u8)x); at += 2; } st16(g + at, 0); return at + 2; }
+static bool prepare() {
+    if (items) return true; if (table().size() != COUNT) stop("menu: %u rows, not %u", (u32)table().size(), COUNT); u32 letters = 0; for (u32 i = 0; i < 2 * COUNT; i++) letters += (u32)strlen(words(i)) + 1; for (auto& r : table()) if (r.kind == SLIDER) letters += 2 * NAME;
+    u32 at = library_memory.take((COUNT * ITEM + 64 + letters * 2 + 0xFFF) & ~0xFFFu, 0x1000); if (!at) { log("menu: no memory for the port's rows"); return false; }
+    for (u32 i = 0; i < COUNT; i++) { u8* p = g + at + i * ITEM; for (u32 k = 8; k < ITEM; k += 4) st32(p + k, ~0u); st32(p, ROWS + i); st16(p + 4, table()[i].kind == OPEN ? 1 : table()[i].kind == SLIDER ? 5 : 3); st16(p + 6, 0); st32(p + 8, TEXTS + 2 * i); st32(p + 16, SETTINGS + i); st32(p + 24, TEXTS + 2 * i + 1); }
+    scratch = at + COUNT * ITEM; u32 to = scratch + 64; for (u32 i = 0; i < 2 * COUNT; i++) { texts[i] = to; to = utf16(to, words(i)); } for (u32 i = 0; i < COUNT; i++) if (table()[i].kind == SLIDER) for (u32& n : names[i]) { n = to; to += 2 * NAME; } items = at; return true;
+}
+static u32 id_in(u8* m, u32 n, u32 slot) { u32 r = ld32(m + row_at(n, slot)); return r ? ld32(m + r) : 0; }
+static std::vector<u32> places() { std::vector<u32> r; for (u32 i = 1; i <= SLOTS; i++) if (theirs[i]) r.push_back(i); return r; }
+static std::vector<u32> rows_of(Page p) { std::vector<u32> r; for (u32 i = 1; i < COUNT; i++) if (table()[i].page == p) r.push_back(i); return r; }
+static u32 place_of(u32 row) { const auto r = rows_of(table()[row].page); const auto p = places(); const size_t k = (size_t)(std::find(r.begin(), r.end(), row) - r.begin()); return p[std::min(k, p.size() - 1)]; }
+static u32 opener(Page p) { for (u32 i = 0; i < COUNT; i++) if (table()[i].kind == OPEN && table()[i].opens == p) return i; return 0; }
+static void name_sliders(u8* m) {                                     // the game looks a text up again only when its id changes
+    for (u32 i : rows_of(page)) if (const Row& r = table()[i]; r.kind == SLIDER) {
+        const bool peak = !strcmp(r.key, "hdr_peak"); std::string s = std::string(r.label) + ": " + std::to_string((int)std::lround(peak ? hdr::peak() : hdr::paper_white())); s += peak && hdr::wish.peak <= 0 ? " (Auto)" : " nits"; s.resize(std::min<size_t>(s.size(), NAME - 1));
+        if (s != named[i]) { named[i] = s; flip[i] ^= 1; utf16(names[i][flip[i]], s); st32(m + item(i) + 8, NAMES + 2 * i + flip[i]); }
+    }
+}
+static void show(u8* m, Page p) {                                     // Safe Frame moves to our second page, the game's rows behind it move up, and Recomp is the last
+    page = p; name_sliders(m); std::vector<std::pair<u32, u32>> r; u32 safe = 0; for (u32 s : places()) if (ld32(m + theirs[s]) == SAFE_FRAME) safe = s; else r.push_back({ theirs[s], flags[s] });
+    if (p == GAMES) r.push_back({ item(0), 0 }); else { r.clear(); for (u32 i : rows_of(p)) r.push_back({ table()[i].kind == SAFE ? theirs[safe] : item(i), 0 }); }
+    if (p != GAMES) while (r.size() < places().size()) r.push_back(r.back());
+    r.resize(SLOTS); u32 k = 0; for (u32 s : places()) { st32(m + row_at(node, s), r[k].first); st32(m + row_at(node, s) + 8, r[k].second); k++; }
+}
+static bool adopt(u8* m, u32 n) {                                     // an Options page, seen for the first time or built anew by the game. False: its rows are not the known ones
+    bool ours = false, safe = false; for (u32 s = 1; s <= SLOTS; s++) { u32 i = id_in(m, n, s); ours |= i >= ROWS && i < ROWS + COUNT; safe |= i == SAFE_FRAME; }
+    if (ours && node == n) return true; if (ours || !safe || !prepare()) return false;
+    node = n; page = GAMES; for (u32 s = 1; s <= SLOTS; s++) theirs[s] = ld32(m + row_at(n, s)), flags[s] = ld32(m + row_at(n, s) + 8); log("menu: Recomp is in the Options"); return true;
+}
+static void sound(Ppu& c, u8* m, u32 id) { u64 r[14], lr = c.lr; memcpy(r, c.r, sizeof r); c.r[4] = id; g_code[(0x100614 - g_code_begin) / 4](c, m); memcpy(c.r, r, sizeof r); c.lr = lr; }
+static const Row* row_of(u32 setting) { u32 i = setting - SETTINGS; return i < COUNT ? &table()[i] : nullptr; }
+static std::string shown(const Row& r) {
+    std::string v = pc::value(r.key); if (r.kind != CHOICE) return ""; if (v == "display" && !strcmp(r.key, "frame_rate")) return "Display (" + std::to_string(rate_now()) + ")";
+    if (!strcmp(r.key, "hdr") && v == "1" && !hdr::why_not().empty()) return hdr::display().able ? "On (HDR is off in Windows)" : "On (not possible here)";
+    for (auto& x : r.choices) if (v == x.value) return x.label; return v;
+}
+static void step(const Row& r, int way) {
+    if (r.kind != CHOICE) return; const int n = (int)r.choices.size(); int at = -1; const std::string v = pc::value(r.key); for (int i = 0; i < n; i++) if (v == r.choices[i].value) at = i;
+    if (at < 0) at = way > 0 ? -1 : n;                                // a value of the file that is none of the choices
+    for (int i = 0; i < n; i++) { at = (at + way + n) % n; if (pc::keep(r.key, r.choices[at].value)) { log("menu: %s = %s", r.key, r.choices[at].value); return; } log("menu: %s cannot be %s", r.key, r.choices[at].value); }      // not possible on this PC: the next one
+}
+static std::atomic<bool> asking;
+static void ask_to_quit(bool playing) {                               // not on the game's thread: the game goes on drawing behind the question
+    if (asking.exchange(true)) return; log("menu: Quit Game"); std::thread([playing] {
+        Dialog d; d.text = playing ? "Quit the game and go back to Windows?\nProgress since the last checkpoint will be lost." : "Quit the game and go back to Windows?"; d.buttons = Buttons::YES_NO; d.cursor_on_no = d.can_cancel = d.repeats_ok = true;
+        const bool yes = dialog_ask(d) == Answer::YES; log("menu: the player %s", yes ? "quits" : "stays"); asking = false; if (yes) pc::quit(); }).detach();
+}
+static bool can_quit(u32 p) { return p == MAIN_MENU || p == PAUSE_MENU; }
+static std::atomic<u32> page_shown;                                    // the page that came last, or that hears the buttons
+static u32 with_quit(u8* m, u32 from) {                               // the game's "Back" with its button, in the player's language, and our words before it
+    static u32 made, made_from; if (made && made_from == from) return made; static const u32 at = library_memory.take(0x1000, 0x1000); if (!at) return from;
+    std::u16string t = u"Quit Game ##BUT_MENUDEFAULTS      "; for (u32 a = from; t.size() < 0x700; a += 2) { u16 x = ld16(m + a); if (!x) break; t += (char16_t)x; }
+    for (size_t i = 0; i <= t.size(); i++) st16(m + at + 2 * i, i < t.size() ? t[i] : 0); made_from = from; return made = at;
+}
+static TM_FUNC(own_comes) {
+    const u32 n = (u32)c.r[3]; comes(c, m); const u32 p = ld32(m + n + PAGE); page_shown = p;
+    if (traced()) { std::string s; for (u32 i = 0; i <= SLOTS + 2; i++) { char b[40]; snprintf(b, sizeof b, " %X/%X", id_in(m, n, i), ld32(m + row_at(n, i) + 8)); s += b; } log("menu: page %X from %X, node %X, selected %u, rows%s", p, ld32(m + n + FROM), n, ld32(m + n + SELECTED), s.c_str()); }
+    if (p == OPTIONS && adopt(m, n)) show(m, ld32(m + n + FROM) == SAFE_FRAME_PAGE ? page : GAMES);
+}
+static void ours(Ppu& c, u8* m) {                                     // the buttons of our rows, before the game reads them
+    const u32 slot = ld32(m + node + SELECTED), pressed = ld32(m + node + PRESSED), row = slot >= 1 && slot <= SLOTS ? id_in(m, node, slot) - ROWS : ~0u;
+    auto open = [&](Page p, u32 select, u32 s) { show(m, p); st32(m + node + SELECTED, select); for (u32 i = 0; i < 5; i++) st32(m + node + PRESSED + i * 4, 0); sound(c, m, s); };
+    if (pressed & 0x40) { if (row < COUNT && table()[row].kind == OPEN) return open(table()[row].opens, places().front(), ACCEPT); }
+    if (page == GAMES) return; if (pressed & 0x100) { const u32 from = opener(page); return from ? open(table()[from].page, place_of(from), BACK) : open(GAMES, places().back(), BACK); }      // to the row that led here
+    if (pressed & 0x80) {                                             // back to the defaults, for the rows on show; the game would reset its own
+        st32(m + node + PRESSED, pressed & ~0x80u); static const std::pair<const char*, const char*> start[] = { { "resolution", "1280x720" }, { "supersampling", "1" }, { "frame_rate", "60" }, { "vsync", "1" }, { "screen_mode", "1" }, { "window_size", "1280x720" }, { "overlay", "off" }, { "skip_intro", "1" }, { "sound", "1" }, { "night_mode", "0" }, { "vibration", "100" }, { "deadzone", "0" }, { "hdr", "0" }, { "hdr_scene", "200" }, { "hdr_peak", "auto" }, { "hdr_look", "middle" }, { "hdr_black", "0" } };
+        for (u32 i : rows_of(page)) for (auto& [k, fixed] : start) if (!strcmp(table()[i].key, k)) { std::string v = fixed; if (pc::Row r; table()[i].kind == CHOICE && pc::row(k, r) && r.original >= 0 && r.original < (int)r.choices.size()) v = r.choices[r.original].value;      /* what suits this PC, as at the first start */ if (pc::value(k) == v) continue; if (table()[i].kind == SLIDER) keep_nits(table()[i], v); else pc::keep(k, v); } log("menu: the defaults of this page"); sound(c, m, ACCEPT);
+    }
+}
+static TM_FUNC(own_buttons) {
+    const u32 n = (u32)c.r[3]; if (ld8(m + n + ACTIVE)) menu_hears(); if (traced()) if (u32 p = ld32(m + n + PRESSED), q = ld32(m + n + PRESSED + 4); p || q) { static u32 last; if (p != last) log("menu: page %X, pressed %X %X, selected %u, active %u, leaving %u", ld32(m + n + PAGE), p, q, ld32(m + n + SELECTED), ld8(m + n + ACTIVE), ld8(m + n + LEAVING)); last = p; }
+    if (node && node == n && ld32(m + n + PAGE) == OPTIONS && ld8(m + n + ACTIVE) && !ld8(m + n + LEAVING)) { const u64 r3 = c.r[3], lr = c.lr; ours(c, m); if (page != GAMES) name_sliders(m); c.r[3] = r3; c.lr = lr; }
+    if (ld8(m + n + ACTIVE) && !ld8(m + n + LEAVING)) if (const u32 p = ld32(m + n + PAGE); page_shown = p, can_quit(p) && ld32(m + n + PRESSED) & 0x80) {
+        const u64 r3 = c.r[3], lr = c.lr; for (u32 i = 0; i < 5; i++) st32(m + n + PRESSED + i * 4, 0); sound(c, m, ACCEPT); ask_to_quit(p == PAUSE_MENU); c.r[3] = r3; c.lr = lr; }
+    buttons(c, m);
+}
+static TM_FUNC(own_change) { if (const Row* r = row_of((u32)c.r[4])) return step(*r, (s32)c.r[5] < 0 ? -1 : 1); change(c, m); }
+static TM_FUNC(own_slide) {                                           // r5: -1 or 1; answers whether something changed, then the game makes its sound
+    const Row* r = row_of((u32)c.r[4]); if (!r) return slide(c, m); const std::vector<int>& v = steps_of(*r); const size_t at = nearest(*r); const size_t to = (s8)c.r[5] < 0 ? at - (at > 0) : std::min(at + 1, v.size() - 1); c.r[3] = 0;
+    if (to != at || (!strcmp(r->key, "hdr_peak") && hdr::wish.peak <= 0)) { const std::string n = std::to_string(v[to]); if (keep_nits(*r, n)) { log("menu: %s = %s", r->key, n.c_str()); c.r[3] = 1; } else log("menu: %s cannot be %s", r->key, n.c_str()); }
+}
+static TM_FUNC(own_part) { const Row* r = row_of((u32)c.r[4]); if (!r) return part_of(c, m); c.f[1] = (double)nearest(*r) / (double)(steps_of(*r).size() - 1); }
+static TM_FUNC(own_value) {
+    const Row* r = row_of((u32)c.r[4]); if (!r) return value(c, m); std::string v = shown(*r); v.resize(std::min<size_t>(v.size(), 63)); memcpy(m + scratch, v.c_str(), v.size() + 1);
+    c.r[3] = (u32)c.r[6]; c.r[4] = scratch; const u64 r2 = c.r[2]; g_code[(0xA5EA88 - g_code_begin) / 4](c, m); c.r[2] = r2;      // the game's string takes a text of one byte a letter. The way there leads through a function that changes r2 and leaves it to the caller to put it back
+}
+static TM_FUNC(own_draw) {                                            // it looks its text up again when the id at +832 changes
+    u8* t = m + (u32)c.r[3] + 832; if (u32 id = ld32(t); id == HEADING || id == OUR_HEADING) if (u32 want = page == GAMES ? HEADING : OUR_HEADING; id != want) st32(t, want);
+    draw(c, m);
+}
+static u32 heading(u8* m, u32 from) {                                 // the game's heading with our word in it; what follows it are signs for the layout
+    static u32 made_from, made; if (made_from == from) return made; std::u16string s; for (u32 at = from; s.size() < 200; at += 2) { u16 x = ld16(m + at); if (!x) break; s += (char16_t)x; }
+    size_t rest = s.find(u" ##"); s = u"RECOMP" + (rest == s.npos ? std::u16string() : s.substr(rest)); u32 at = library_memory.take(0x1000, 0x1000); if (!at) return from; for (size_t i = 0; i <= s.size(); i++) st16(g + at + 2 * i, i < s.size() ? s[i] : 0); made_from = from; return made = at;
+}
+static TM_FUNC(own_text) {
+    const u32 id = (u32)c.r[4]; if (u32 i = id - TEXTS; items && i < 2 * COUNT) { c.r[3] = texts[i]; return; }
+    if (u32 i = id - NAMES; items && i < 2 * COUNT) { c.r[3] = names[i / 2][i % 2] ? names[i / 2][i % 2] : texts[i & ~1u]; return; }
+    if (id == OUR_HEADING) { c.r[4] = HEADING; text_of(c, m); if (c.r[3]) c.r[3] = heading(m, (u32)c.r[3]); return; }
+    text_of(c, m); if (id == BACK_TEXT && c.r[3] && can_quit(page_shown)) { static bool told; if (!told) told = true, log("menu: Quit Game stands beside Back"); c.r[3] = with_quit(m, (u32)c.r[3]); return; }
+    if (traced() && c.r[3]) { static SRWLOCK l = SRWLOCK_INIT; static std::set<u32> seen; AcquireSRWLockExclusive(&l); bool fresh = seen.size() < 3000 && seen.insert(id).second; ReleaseSRWLockExclusive(&l); if (fresh) { std::string s; for (u32 at = (u32)c.r[3]; s.size() < 70; at += 2) { u16 x = ld16(m + at); if (!x) break; s += x < 128 ? (char)x : '?'; } log("menu: text %X at %X: %s", id, (u32)c.r[3], s.c_str()); } }
+}
+void menu_ready() { if (const char* e = getenv("TMX_RECOMP_MENU"); e && *e == '0') return; comes.take(0x100254, own_comes); buttons.take(0x10748C, own_buttons); change.take(0xEF924, own_change); value.take(0xEF848, own_value); draw.take(0x75ECB8, own_draw); text_of.take(0x6EA0D8, own_text); slide.take(0xEE060, own_slide); part_of.take(0xED324, own_part);
+    for (const Row& r : table()) if (r.kind == SLIDER) { std::vector<pc::Choice> more; for (int x : steps_of(r)) more.push_back({ std::to_string(x) + (x == 200 ? " (standard)" : ""), std::to_string(x), "", "" }); const bool peak = !strcmp(r.key, "hdr_peak"); pc::set_choices(r.key, peak ? 1 : 0, more, { "Own value", "", "", "" }); if (!peak) pc::set_choices("hdr_menus", 0, more, { "Own value", "", "", "" }); }      // finer than the kit's list
+}
+}

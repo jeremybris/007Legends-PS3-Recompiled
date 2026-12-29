@@ -1,0 +1,3 @@
+; Loops of the SPU programs that the port does itself (src/waits.cpp). The lines are explained in the kit's docs/INTERFACE.md.
+; The raw SPUs' job reader watches the count of jobs in its local store and has nothing else to do: one of the PC's processors for each of four SPUs
+25_elf_124A400.elf b28c34ba93f827ec5fd58460436775dbf2793afe D18 spu_wait_for_jobs changes 18 reads

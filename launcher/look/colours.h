@@ -1,0 +1,2 @@
+// The colours of the messages over the game (the kit's runtime/src/player.cpp takes this file, inside its namespace tmx::rt), 0xRRGGBB: the same charcoal and brass as look.h
+namespace look { constexpr u32 PAPER = 0x1A1B1D, INK = 0xF1ECE1, DIM = 0xBDB5A5, MARK = 0xE0B050, ON_MARK = 0x16140F, KEY = 0x3F3A2E; constexpr wchar_t FACE[] = L"Nightdial"; }      // ON_MARK: letters on MARK. FACE: the family name in title.ttf (tools/make_font.py)

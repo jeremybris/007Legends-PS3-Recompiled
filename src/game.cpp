@@ -16,6 +16,7 @@ bool intro_video(Ppu& c, u32 at);                                    // intro.cp
     game.code_ready = [] { rate_ready(); menu_ready(); };
     gpu::scene_curve[0] = 1024; gpu::scene_curve[1] = 608;         // the scene is one picture of this size in 8 bits: with HDR its light above white is kept
     no_pointer_in_fullscreen = true;
+    locked_dlc_left_out = true;                                    // else the game says "Additional content is corrupt" at every start
     exact_counts = true;                                           // the strength of a lamp's glow is its counted pixels, and the places go round among the lamps: with an old count the picture went white at the burning aircraft
     game.code_hook = [](Ppu& c, u8* m, u32 at) {
         if (at == 0xA47A78) { gpu::program_opened(m + (u32)c.r[3]); return true; }      // the library's function that opens a shader, r3: its head. The game's archives are packed, so this is where they can be seen before a picture needs them

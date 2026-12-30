@@ -37,11 +37,14 @@ The game packs its shaders into archives of its own, so they are looked at when 
 ## Processors
 Four raw SPUs watch a count of jobs without a pause. Here they sleep until the game raises it: 0.8 to 1.6 of 16 processors in use instead of 6.
 
+## Errors in scripts
+The missions run Lua 5.1. When a script fails, Lua jumps back to who called it (`setjmp`, `longjmp`), the game drops the message and plays on. Both places the game keeps for such jumps are reached over the linker's stubs, which the toolkit's translator did not know when 0.1.0 and 0.1.1 were made: they stopped with code 3 and "longjmp to ..., which this thread has not set" (issue 2). `src/scripts.cpp` writes the message into the log. Tests: `tests/errors_test.py` (the translation) and `tests/script_error_test.py` (three script calls fail in a mission); both fail with the old translator. Why a script failed for that player is not known.
+
 ## Not tested, not there
 - The game from start to end. Played by a person: the first mission and parts of "Infiltrate Auric Enterprises".
 - Which controllers work (played with one), and vibration.
 - Keyboard and mouse in a mission: only their table, the menus and a controller's buttons were tested.
-- Split screen in play at any frame rate, online play, challenges beyond a look at the menu.
+- Online play. Split screen (one match of two players) and one challenge were only seen in hidden runs of a minute or two.
 - Graphics cards other than an Intel Arc B390. Some renderer tests of the toolkit fail on this one.
 - A picture wider than 16:9, upscaling, a camera for photographs.
 - Other editions of the game, updates and DLC. An update that changes the game's program is refused.

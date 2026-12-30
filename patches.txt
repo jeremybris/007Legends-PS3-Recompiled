@@ -24,3 +24,7 @@ A47A78 90650000 first ALWAYS
 8D5CD0 7C630774 first ALWAYS
 ; The thread that reads the controller pauses 16 ms after each look, about one look a picture at 60 pictures a second; above that the pause follows the frame rate (src/framerate.cpp)
 645CAC 807E0144 first ALWAYS
+; An error of a script: its message goes into the log (src/scripts.cpp)
+5768A4 F821FF61 first ALWAYS
+; A protected call of a script begins, for tests/script_error_test.py
+5765B4 F8410028 first ALWAYS

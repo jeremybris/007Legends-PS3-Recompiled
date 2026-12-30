@@ -7,6 +7,7 @@ namespace tmx::rt::gpu { void program_opened(const u8* head); extern u32 scene_c
 namespace tmx::rt {
 bool job_waits(Ppu& c, u8* m, u32 at);                               // waits.cpp
 void rate_ready(); void menu_ready(); bool input_pause(Ppu& c, u8* m, u32 at);                                  // framerate.cpp, gamemenu.cpp
+bool script_error(Ppu& c, u8* m, u32 at);                       // scripts.cpp
 bool intro_video(Ppu& c, u32 at);                                    // intro.cpp
 [[maybe_unused]] static const bool on = [] {
     _putenv_s("TMX_PAUSE_BACKGROUND", "0");                        // own_settings.h says why
@@ -18,7 +19,7 @@ bool intro_video(Ppu& c, u32 at);                                    // intro.cp
     exact_counts = true;                                           // the strength of a lamp's glow is its counted pixels, and the places go round among the lamps: with an old count the picture went white at the burning aircraft
     game.code_hook = [](Ppu& c, u8* m, u32 at) {
         if (at == 0xA47A78) { gpu::program_opened(m + (u32)c.r[3]); return true; }      // the library's function that opens a shader, r3: its head. The game's archives are packed, so this is where they can be seen before a picture needs them
-        return input_pause(c, m, at) || intro_video(c, at) || job_waits(c, m, at);
+        return script_error(c, m, at) || input_pause(c, m, at) || intro_video(c, at) || job_waits(c, m, at);
     };
     return true;
 }();

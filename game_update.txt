@@ -1,0 +1,19 @@
+; The same port made from update 1.01 of the game. Each section here takes the place of the one in game.txt with the same head; [update] comes to it. The player's files decide which version the setup makes
+
+[program main]
+start = /dev_hdd0/game/BLUS30983/USRDIR/EBOOT.BIN
+file = exe/update/EBOOT.elf
+sha1 = ba087e77bcf50f4cbf256839021602ea98c86fb7
+bytes = 20505608
+from = update USRDIR/EBOOT.BIN
+code = generated/ppu_update
+hooks = hooks_101.txt
+patches = patches_101.txt
+spu = exe/update/spu
+
+[spu]
+natives = natives_101.txt
+
+[update]
+version = 01.01
+must_have = 20508352 USRDIR/EBOOT.BIN

@@ -8,6 +8,8 @@ Addresses are places in the program of the disc version BLUS30983 (`EBOOT.elf`).
 | `game.txt` | the program, the system libraries that are translated too, and their checksums |
 | `hooks.txt`, `patches.txt`, `natives.txt` | places in the game's program where the port steps in |
 | `states.inc` | states of the graphics chip learned by playing, so that pipelines are ready before they are needed. Numbers only, nothing of the game |
+| `game_update.txt`, `hooks_101.txt`, `patches_101.txt`, `natives_101.txt` | the same for the game with update 1.01 |
+| `src/places.h` | the places in the program that `src` uses, for both versions |
 | `src/game.cpp` | tells the toolkit what this game needs |
 | `src/framerate.cpp` | 30 to 144 pictures a second |
 | `src/gamemenu.cpp` | "Recomp" in the game's own Options, and "Quit Game" |
@@ -16,6 +18,13 @@ Addresses are places in the program of the disc version BLUS30983 (`EBOOT.elf`).
 | `src/waits.cpp` | waits of the raw SPUs that would keep processors busy |
 | `launcher/` | look, texts and settings program of the package for players |
 | `tests/`, `tools/` | hidden test runs with scripted buttons |
+
+## The game with update 1.01
+One program plays both: `game.txt` is the version of the disc, `game_update.txt` the one with the update, and the setup makes the one that fits the player's files (`TMX_GAME_VERSION` says it to the running program). The update brings a new `EBOOT.BIN`. Everything that the port hooks into was found again in it and lies elsewhere (`src/places.h`); `tests/places_test.py` compares both programs at each place. The version of the disc is translated byte for byte as in 0.1.2.
+
+Measured at 120 in the same scene: 112 to 117 with the disc's program, 105 with the update's. The update's folder can hold DLC; files that need a bought licence are not copied.
+
+Both versions use the same saves: in one short run each, a mission saved with 1.01 went on in the version of the disc, and the reverse.
 
 ## Frame rate
 The game moves on by the time that has passed, in steps of 1/60 s, and asks for its next picture when the display's signal comes. For another rate the signal, the game's frame timers and the steps of its physics follow. The thread that reads the controller pauses 16 ms after each look; above 30 pictures a second it looks twice a picture, or single presses get lost (at 60 about one shot in fifty did). A press that is shorter than one picture can still get lost, for example when the PC is so busy that a picture takes a fifth of a second.
@@ -47,5 +56,5 @@ The missions run Lua 5.1. When a script fails, Lua jumps back to who called it (
 - Online play. Split screen (one match of two players) and one challenge were only seen in hidden runs of a minute or two.
 - Graphics cards other than an Intel Arc B390. Some renderer tests of the toolkit fail on this one.
 - A picture wider than 16:9, upscaling, a camera for photographs.
-- Other editions of the game, updates and DLC. An update that changes the game's program is refused.
+- Other editions of the game, other updates than 1.01, and DLC in play. The update as a package (.pkg): only tried with made-up ones.
 - Comparison with a real console.

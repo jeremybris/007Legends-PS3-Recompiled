@@ -4,12 +4,12 @@
 // and for a full queue the game sleeps 30 ms at a time (89C290): 7 pictures/s. The queue fills now and then all the same, so that sleep is short here; the game looks again after it anyway.
 #include "game.h"
 #include "rt.h"
+#include "places.h"
 #include "tmx/spu.h"
 #include <cstdlib>
 namespace tmx::rt {
 static constexpr u32 COUNT = 0xBA8;                                   // where the count stands in the SPU's table of jobs (register 18; the PPU has the table's address in r11)
-static constexpr u32 RAISED = 0x8C60C8, QUEUED = 0x8C6294;            // the instructions behind the two stores
-static constexpr u32 FULL = 0x89C2F4, FULL_US = 500;                  // how long to sleep for a full queue goes into r3
+static constexpr u32 FULL_US = 500;                                    // how long to sleep for a full queue
 static char way() { static const char w = [] { const char* e = getenv("TMX_JOB_REST"); return e ? *e : '\0'; }(); return w; }     // to compare. 0: the SPU does not rest. 1: the queue is not told, and long sleeps. 2: only long sleeps
 [[maybe_unused]] static const bool on = [] {
     if (way() == '0') return false;
@@ -17,9 +17,9 @@ static char way() { static const char w = [] { const char* e = getenv("TMX_JOB_R
     return true;
 }();
 bool job_waits(Ppu& c, u8*, u32 at) {
-    if (at == FULL) { c.r[3] = way() ? 30000 : FULL_US; return true; }
-    if (at != RAISED && at != QUEUED) return false;
-    if (at == RAISED || way() != '1') spu_word_written((u32)c.r[11] + COUNT);
+    if (at == at_.full) { c.r[3] = way() ? 30000 : FULL_US; return true; }
+    if (at != at_.raised && at != at_.queued) return false;
+    if (at == at_.raised || way() != '1') spu_word_written((u32)c.r[11] + COUNT);
     return true;
 }
 }

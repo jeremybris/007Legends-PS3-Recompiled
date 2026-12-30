@@ -16,7 +16,7 @@ which is as far as a person has played. 30 to 144 frames a second with the game'
 and a settings page inside the game's own Options.
 
 Not tested: which controllers work (it was played with one) and vibration, keyboard and mouse in a mission, the other missions, the game from start to end, challenges and split screen in play, a graphics card other
-than an Intel Arc B390, and updates or DLC. Online play does not work. The picture stays 16:9.
+than an Intel Arc B390, and DLC in play. Online play does not work. The picture stays 16:9.
 
 ## Play
 
@@ -24,6 +24,7 @@ You need Windows 10 or 11, a processor with AVX2, a graphics card with Vulkan 1.
 
 - your own copy of **007 Legends, BLUS30983**, decrypted: a disc image (.iso), or a folder with `PS3_GAME` in it
 - your own [RPCS3](https://rpcs3.net) with the PS3 system software. It is used once, to decrypt the game's program
+- update 1.01 of the game, if you like. It is not needed, see below
 
 Then:
 
@@ -35,12 +36,31 @@ Then:
 
 Your copy of the game is only read. Saved games lie in `Saved Games\007 Legends` of your Windows user.
 
+### Update 1.01 and DLC
+
+The game is made as it is on the disc, or with update 1.01 if you have it. The setup finds the update when RPCS3 has it
+installed, or when it lies in the folder `updates or DLC` beside the program: the folder `BLUS30983`, or its package (.pkg).
+A package has not been tried yet, a folder has.
+
+- **Already playing without it?** Put the update into `updates or DLC` and start the game. It asks once whether it shall be
+  made again with the update. That takes several minutes, and your saved games and settings stay.
+- **Back to the version of the disc:** hold Shift while you start `007 Legends.exe`, press "Leave out" beside the update, and
+  install again.
+- At 120 frames a second the version with the update is a little slower: about 105 instead of 115 on the PC it was made on.
+  60 is reached with both.
+- DLC that was bought needs the licence of the account that bought it. This port has no keys and cannot use one, so that
+  content stays locked. Its files are left out, because the game calls them damaged otherwise.
+
 ### With RecompLauncher
 
 The release carries a [recomplauncher.json](recomplauncher.json), so [RecompLauncher](https://recomplauncher.com) can do
 steps 2 and 3, show the settings and keys on the game's page, and start the game directly. Everything then stays in the
 launcher's folder for the game, saved games too (`recompdata/user`), because that is what it backs up. Saved games from
 `Saved Games\007 Legends` are not taken over.
+
+For update 1.01, choose it on the game's page or put it into `updates or DLC`; one that is only installed in RPCS3 is not used
+by itself. Then let RecompLauncher prepare the game again. To go back to the version of the disc, take it away from both places
+and prepare the game again.
 
 ### Settings
 

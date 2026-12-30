@@ -1,0 +1,11 @@
+; Functions of the game that the port takes over (g_code at code_ready); the original stays callable
+658EA4 ; the frame timer (src/framerate.cpp)
+834EE4 ; the physics work out their steps for a picture (src/framerate.cpp)
+1013F8 ; a menu page comes on (src/gamemenu.cpp, as all below)
+108684 ; the buttons of a menu page
+F0938  ; left or right on a row of a menu
+F085C  ; the value that a row shows
+767B24 ; draws a text
+6F2F24 ; the text of an id
+EF05C  ; left or right on a slider of a menu
+EE1F0  ; how far a slider is

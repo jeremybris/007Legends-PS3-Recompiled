@@ -8,6 +8,7 @@
 // TMX_TRACE_MENU=1: pages, their rows and the texts go into the log.
 #include "own.h"
 #include "controls.h"
+#include "places.h"
 #include "rate.h"
 #include "hdr.h"
 #include "dialogs.h"
@@ -98,7 +99,7 @@ static bool adopt(u8* m, u32 n) {                                     // an Opti
     if (ours && node == n) return true; if (ours || !safe || !prepare()) return false;
     node = n; page = GAMES; for (u32 s = 1; s <= SLOTS; s++) theirs[s] = ld32(m + row_at(n, s)), flags[s] = ld32(m + row_at(n, s) + 8); log("menu: Recomp is in the Options"); return true;
 }
-static void sound(Ppu& c, u8* m, u32 id) { u64 r[14], lr = c.lr; memcpy(r, c.r, sizeof r); c.r[4] = id; g_code[(0x100614 - g_code_begin) / 4](c, m); memcpy(c.r, r, sizeof r); c.lr = lr; }
+static void sound(Ppu& c, u8* m, u32 id) { u64 r[14], lr = c.lr; memcpy(r, c.r, sizeof r); c.r[4] = id; g_code[(at_.sound - g_code_begin) / 4](c, m); memcpy(c.r, r, sizeof r); c.lr = lr; }
 static const Row* row_of(u32 setting) { u32 i = setting - SETTINGS; return i < COUNT ? &table()[i] : nullptr; }
 static std::string shown(const Row& r) {
     std::string v = pc::value(r.key); if (r.kind != CHOICE) return ""; if (v == "display" && !strcmp(r.key, "frame_rate")) return "Display (" + std::to_string(rate_now()) + ")";
@@ -153,7 +154,7 @@ static TM_FUNC(own_slide) {                                           // r5: -1 
 static TM_FUNC(own_part) { const Row* r = row_of((u32)c.r[4]); if (!r) return part_of(c, m); c.f[1] = (double)nearest(*r) / (double)(steps_of(*r).size() - 1); }
 static TM_FUNC(own_value) {
     const Row* r = row_of((u32)c.r[4]); if (!r) return value(c, m); std::string v = shown(*r); v.resize(std::min<size_t>(v.size(), 63)); memcpy(m + scratch, v.c_str(), v.size() + 1);
-    c.r[3] = (u32)c.r[6]; c.r[4] = scratch; const u64 r2 = c.r[2]; g_code[(0xA5EA88 - g_code_begin) / 4](c, m); c.r[2] = r2;      // the game's string takes a text of one byte a letter. The way there leads through a function that changes r2 and leaves it to the caller to put it back
+    c.r[3] = (u32)c.r[6]; c.r[4] = scratch; const u64 r2 = c.r[2]; g_code[(at_.string_of - g_code_begin) / 4](c, m); c.r[2] = r2;      // the game's string takes a text of one byte a letter. The way there leads through a function that changes r2 and leaves it to the caller to put it back
 }
 static TM_FUNC(own_draw) {                                            // it looks its text up again when the id at +832 changes
     u8* t = m + (u32)c.r[3] + 832; if (u32 id = ld32(t); id == HEADING || id == OUR_HEADING) if (u32 want = page == GAMES ? HEADING : OUR_HEADING; id != want) st32(t, want);
@@ -170,7 +171,7 @@ static TM_FUNC(own_text) {
     text_of(c, m); if (id == BACK_TEXT && c.r[3] && can_quit(page_shown)) { static bool told; if (!told) told = true, log("menu: Quit Game stands beside Back"); c.r[3] = with_quit(m, (u32)c.r[3]); return; }
     if (traced() && c.r[3]) { static SRWLOCK l = SRWLOCK_INIT; static std::set<u32> seen; AcquireSRWLockExclusive(&l); bool fresh = seen.size() < 3000 && seen.insert(id).second; ReleaseSRWLockExclusive(&l); if (fresh) { std::string s; for (u32 at = (u32)c.r[3]; s.size() < 70; at += 2) { u16 x = ld16(m + at); if (!x) break; s += x < 128 ? (char)x : '?'; } log("menu: text %X at %X: %s", id, (u32)c.r[3], s.c_str()); } }
 }
-void menu_ready() { if (const char* e = getenv("TMX_RECOMP_MENU"); e && *e == '0') return; comes.take(0x100254, own_comes); buttons.take(0x10748C, own_buttons); change.take(0xEF924, own_change); value.take(0xEF848, own_value); draw.take(0x75ECB8, own_draw); text_of.take(0x6EA0D8, own_text); slide.take(0xEE060, own_slide); part_of.take(0xED324, own_part);
+void menu_ready() { if (const char* e = getenv("TMX_RECOMP_MENU"); e && *e == '0') return; comes.take(at_.comes, own_comes); buttons.take(at_.buttons, own_buttons); change.take(at_.change, own_change); value.take(at_.value, own_value); draw.take(at_.draw, own_draw); text_of.take(at_.text_of, own_text); slide.take(at_.slide, own_slide); part_of.take(at_.part_of, own_part);
     for (const Row& r : table()) if (r.kind == SLIDER) { std::vector<pc::Choice> more; for (int x : steps_of(r)) more.push_back({ std::to_string(x) + (x == 200 ? " (standard)" : ""), std::to_string(x), "", "" }); const bool peak = !strcmp(r.key, "hdr_peak"); pc::set_choices(r.key, peak ? 1 : 0, more, { "Own value", "", "", "" }); if (!peak) pc::set_choices("hdr_menus", 0, more, { "Own value", "", "", "" }); }      // finer than the kit's list
 }
 }

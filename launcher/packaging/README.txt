@@ -1,5 +1,5 @@
 007 Legends (PlayStation 3) - PC version
-Version 0.1.2, an early version
+Version 0.2.0, an early version
 
 WHAT THIS IS
 This program makes a PC version of the game out of your own copy.
@@ -16,7 +16,7 @@ WHAT YOU NEED
   game. It works in a folder of its own and changes nothing in your RPCS3.
   Instead of RPCS3 you can choose a folder with the decrypted files EBOOT.elf,
   libsre.prx, libspurs_jq.prx and flashMP3.pic.
-- No update of the game. This version is made from the disc alone.
+- Update 1.01 of the game, only if you like: see "UPDATE AND DLC" below.
 - Windows 10 or 11, 64 bit.
 - A processor with AVX2 and FMA (Intel from 2013, AMD from 2015).
 - A graphics card with Vulkan 1.3 and a new driver.
@@ -39,6 +39,23 @@ HOW TO SET IT UP
 Then the game starts. The next time it starts at once.
 
 Your copy of the game is only read. Nothing in it is changed.
+
+UPDATE AND DLC
+- The game is made as it is on the disc, or with update 1.01 if you have it.
+  The setup finds the update when RPCS3 has it installed, or when it lies in
+  the folder "updates or DLC" beside the program: the folder BLUS30983, or its
+  package (.pkg). A package has not been tried yet, a folder has.
+- To add it later: put it into "updates or DLC" and start the game. You are
+  asked once whether the game shall be made again with it. That takes several
+  minutes. Your saved games and settings stay.
+- To go back: hold Shift while you start "007 Legends.exe", press "Leave out"
+  beside the update, and install again.
+- With RecompLauncher: choose the update on the game's page, or put it into
+  "updates or DLC", and let RecompLauncher prepare the game again. One that is
+  only installed in RPCS3 is not used by itself. To go back, take it away from
+  both places and prepare the game again.
+- DLC that was bought needs the licence of the account that bought it. This
+  program has no keys and cannot use one: that content stays locked.
 
 SETTINGS AND SAVED GAMES
 - Settings: in the game under Options, Recomp (main menu and pause menu), or

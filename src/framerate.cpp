@@ -2,6 +2,7 @@
 // faster signal (rate_by_signal, kit), a smaller step in the frame timer, and physics that split a picture's time. A lower one takes a longer step only. The same as in the Xbox 360 version's port.
 #include "game.h"
 #include "own.h"
+#include "places.h"
 #include "rate.h"
 #include <algorithm>
 #include <atomic>
@@ -45,9 +46,9 @@ static TM_FUNC(own_physics) {
 // The thread that reads the controller (r30: +324 its pause in ms) looks about once a picture on the console. With fewer looks than pictures a new press gets lost: at 120 most shots did not come, and at 60, where its pause of 16 ms and a picture are nearly as long, now and then one. More looks do no harm, so above 30 there are two a picture
 bool input_pause(Ppu& c, u8* m, u32 at) {
     static const bool plain = [] { const char* e = getenv("TMX_PLAIN_INPUT"); return e && *e == '1'; }();      // for the test: as the game has it
-    if (at != 0x645CAC) return false;
+    if (at != at_.input_pause) return false;
     if (static const bool told = getenv("TMX_STATS") != nullptr; told) { static u32 looks; static u64 since = micros(); looks++; if (const u64 now = micros(); now - since > 5000000) { log("controller: %.1f looks a second", looks / ((double)(now - since) / 1e6)); looks = 0; since = now; } }      // for the test
     const u32 rate = rate_now(); if (!plain) st32(m + (u32)c.r[30] + 324, rate > 30 ? std::clamp(500 / rate, 2u, 16u) : 16); return true;
 }
-void rate_ready() { timer.take(0x6500F8, own_timer); physics.take(0x82B51C, own_physics); }
+void rate_ready() { timer.take(at_.timer, own_timer); physics.take(at_.physics, own_physics); }
 }

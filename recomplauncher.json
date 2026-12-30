@@ -27,6 +27,18 @@
       }
     },
     {
+      "id": "update",
+      "role": "update",
+      "label": "Update 1.01",
+      "help": "RPCS3's folder, the folder BLUS30983 in its dev_hdd0/game, or a folder with the update's package (.pkg). Without it the game is made as it is on the disc. One that lies in the folder \"updates or DLC\" is used without being picked.",
+      "formats": [
+        {
+          "type": "folder"
+        }
+      ],
+      "optional": true
+    },
+    {
       "id": "decrypt",
       "role": "other",
       "label": "Your RPCS3 (rpcs3.exe), to decrypt the game",
@@ -51,6 +63,7 @@
     "args": [
       "--prepare",
       "--game={input:game}",
+      "--update={input:update}",
       "--decrypt={input:decrypt}",
       "--data",
       "{data}"
@@ -126,7 +139,7 @@
     {
       "id": "content",
       "label": "Open Updates or DLC Folder",
-      "help": "Put your own packages (.pkg) or unpacked folders here: the game takes them in at its next start. Keep your own copies elsewhere: Uninstall deletes this folder.",
+      "help": "Put your own packages (.pkg) or unpacked folders here: the game takes them in at its next start. Update 1.01 is used when RecompLauncher prepares the game again. Keep your own copies elsewhere: Uninstall deletes this folder.",
       "open": "content"
     },
     {

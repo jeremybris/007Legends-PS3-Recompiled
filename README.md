@@ -48,8 +48,11 @@ A package has not been tried yet, a folder has.
   install again.
 - At 120 frames a second the version with the update is a little slower: about 105 instead of 115 on the PC it was made on.
   60 is reached with both.
-- DLC that was bought needs the licence of the account that bought it. This port has no keys and cannot use one, so that
-  content stays locked. Its files are left out, because the game calls them damaged otherwise.
+- **DLC that was bought needs its licence files (.rap), one for each DLC.** Put them into `updates or DLC` too, beside the
+  folder or the packages of the DLC, and keep their names (such as `UP0002-BLUS30983_00-....rap`). At the next start your
+  own RPCS3 unlocks the DLC with them, once; this port has no keys. They can also be added later. Without its .rap file a
+  DLC stays locked and is left out, because the game calls it damaged otherwise. With all six the game says "Additional
+  content found." and Mission Select also lists Skyfall.
 
 ### With RecompLauncher
 

@@ -22,7 +22,7 @@ Addresses are places in the program of the disc version BLUS30983 (`EBOOT.elf`).
 ## The game with update 1.01
 One program plays both: `game.txt` is the version of the disc, `game_update.txt` the one with the update, and the setup makes the one that fits the player's files (`TMX_GAME_VERSION` says it to the running program). The update brings a new `EBOOT.BIN`. Everything that the port hooks into was found again in it and lies elsewhere (`src/places.h`); `tests/places_test.py` compares both programs at each place. The version of the disc is translated byte for byte as in 0.1.2.
 
-Measured at 120 in the same scene: 112 to 117 with the disc's program, 105 with the update's. The update's folder can hold DLC; files that need a bought licence are not copied.
+Measured at 120 in the same scene: 112 to 117 with the disc's program, 105 with the update's. The update's folder can hold DLC; files that need a bought licence are taken in only when their licence (.rap) lies in `updates or DLC`, and the player's RPCS3 unlocks them. Seen in short hidden runs with six licences: "Additional content found.", and Skyfall in Mission Select, with the padlock of a mission that is not reached yet. Skyfall itself has not been played here.
 
 Both versions use the same saves: in one short run each, a mission saved with 1.01 went on in the version of the disc, and the reverse.
 

@@ -54,8 +54,11 @@ UPDATE AND DLC
   "updates or DLC", and let RecompLauncher prepare the game again. One that is
   only installed in RPCS3 is not used by itself. To go back, take it away from
   both places and prepare the game again.
-- DLC that was bought needs the licence of the account that bought it. This
-  program has no keys and cannot use one: that content stays locked.
+- DLC that was bought needs its licence files (.rap), one for each DLC. Put
+  them into "updates or DLC" too, beside the folder or the packages of the
+  DLC, and keep their names. At the next start your own RPCS3 unlocks the DLC
+  with them, once. They can also be added later. Without its .rap file a DLC
+  stays locked.
 
 SETTINGS AND SAVED GAMES
 - Settings: in the game under Options, Recomp (main menu and pause menu), or

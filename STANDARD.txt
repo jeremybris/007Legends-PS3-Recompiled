@@ -152,4 +152,4 @@
 # The launcher keeps a game's data in recompdata inside its folder. Use the same folder in your own setup, or a copy that is already set up is asked to 
 9.5 | open | the toolkit uses recompdata  # 88387a1f
 # Trophies: send the game's own list right after hello (native_list in kit/runtime/src/launcher_channel.), start the game once from the launcher, then m
-9.6 | open | not tried with RecompLauncher  # 4837427c
+9.6 | open | the list is sent since 0.3.1, tried with a stand-in for the launcher; not tried in RecompLauncher itself  # 4837427c

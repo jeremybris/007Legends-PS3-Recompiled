@@ -7,7 +7,7 @@ You need Windows 10 or 11, Visual Studio 2022 Build Tools with C++ and Clang, Py
 1. Put the toolkit beside this folder, at the version this port was built with:
 
        git clone https://github.com/jeremybris/ps3-porting-playbook
-       git -C ps3-porting-playbook checkout bf40e7265a60185c97bc5821b8bb36cd03dcab7f
+       git -C ps3-porting-playbook checkout 8bd099f68b431367978191e7a65e4d5bfefaefd9
        git clone https://github.com/jeremybris/007Legends-PS3-Recompiled
 
    `kit.txt` names the way to it. The way must not contain a space.

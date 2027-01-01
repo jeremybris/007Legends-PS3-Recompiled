@@ -14,7 +14,7 @@ Addresses are places in the program of the disc version BLUS30983 (`EBOOT.elf`).
 | `src/framerate.cpp` | 30 to 144 pictures a second |
 | `src/gamemenu.cpp` | "Recomp" in the game's own Options, and "Quit Game" |
 | `src/controls.cpp`, `launcher/src/options.cpp` | keyboard and mouse; the same list for the settings program |
-| `src/intro.cpp` | leaves out the three company logos |
+| `src/intro.cpp` | leaves out the three company logos and the page "Additional content found." (`TMX_CONTENT_PROMPT=1` brings it back; `tests/content_test.py`) |
 | `src/waits.cpp` | waits of the raw SPUs that would keep processors busy |
 | `launcher/` | look, texts and settings program of the package for players |
 | `tests/`, `tools/` | hidden test runs with scripted buttons |

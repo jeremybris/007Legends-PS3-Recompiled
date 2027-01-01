@@ -21,6 +21,7 @@ namespace tmx::rt {
     X(lights_end, 0x6F809C, 0x700EF4)         /* frees what a part keeps of its lights; only called */ \
     X(string_of, 0xA5EA88, 0xA69B50)          /* makes a string of the game; only called */ \
     X(logos, 0x8D5CD0, 0x8DF6A8)              /* a film is opened (intro.cpp) */ \
+    X(content_any, 0x47C3C4, 0x482780)        /* whether additional content was found, for the prompt (intro.cpp) */ \
     X(thrown, 0x5768A4, 0x57F40C)             /* Lua gives an error to who called (scripts.cpp, as those below) */ \
     X(called, 0x5765B4, 0x57F11C)             /* a protected call begins */ \
     X(lua_text, 0x574020, 0x57CB88)           /* Lua's text of a value; only called */ \

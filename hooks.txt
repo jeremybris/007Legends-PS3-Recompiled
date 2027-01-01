@@ -9,3 +9,4 @@ EF848  ; the value that a row shows
 6EA0D8 ; the text of an id
 EE060  ; left or right on a slider of a menu
 ED324  ; how far a slider is
+47C3C4 ; whether additional content was found, for the prompt (src/intro.cpp)

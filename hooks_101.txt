@@ -9,3 +9,4 @@ F085C  ; the value that a row shows
 6F2F24 ; the text of an id
 EF05C  ; left or right on a slider of a menu
 EE1F0  ; how far a slider is
+482780 ; whether additional content was found, for the prompt (src/intro.cpp)

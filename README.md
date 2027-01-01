@@ -72,7 +72,7 @@ rate display, HDR with paper white and peak brightness, internal resolution, sou
 once. `007 Legends Configuration.exe` has the same settings outside the game, and the keys.
 
 The game starts in borderless fullscreen without the company logos. Alt+Enter or F11 switches to a window. "Quit Game" is
-the last row of the main menu; the square button beside "Back" does the same there and in the pause menu. The game does not pause when you switch to another window: pause it first.
+the last row of the main menu; the square button beside "Back" does the same there and in the pause menu. With DLC the game starts without its page "Additional content found."; the DLC is there all the same. The game does not pause when you switch to another window: pause it first.
 
 ### Controls
 

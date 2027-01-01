@@ -1,4 +1,5 @@
 """python tests/quit_test.py main | pause [off]: hidden; presses square for Quit Game in the main menu or in the pause menu of the resumed game, answers no with circle and with cross on NO, then yes, and looks whether the game ends by itself and cleanly.
+In the main menu it also goes up from the first row to the sixth, "Quit Game", and down again, looks at its bar in the picture (plain and chosen) and lets it ask by cross; the yes at the end is given there.
 Pictures: build/runs/NAME/list.png and question.png. `off`: TMX_RECOMP_MENU=0, has to fail"""
 import os, re, saved, shutil, subprocess, sys, time
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); pause = 'pause' in sys.argv; off = 'off' in sys.argv; name = 'quit_%s_%d' % ('pause' if pause else 'main', time.time()); D = 'build/runs/%s/' % name; bad = []
@@ -34,7 +35,16 @@ picture('list')
 press('square', r'DIALOG \d+: Quit the game'); time.sleep(.4); picture('question'); press('circle', 'the player stays'); time.sleep(.6)
 press('square', r'DIALOG \d+: Quit the game'); press('cross', 'the player stays'); time.sleep(.6); picture('after')
 if p.poll() is not None: bad.append('the game ended after a no')
-press('square', r'DIALOG \d+: Quit the game'); press('left'); press('cross', 'the player quits'); t = time.time()
+last = 'square'
+if not pause:                                                     # the sixth row: up from the first goes there, up again to the fifth, down to it again, and down once more to the first
+    from PIL import Image
+    def at(slot, n):                                              # the bars' colours between the end of a label and the button, how much redder than blue: orange is the chosen row, blue a plain one
+        picture(n); i = Image.open(D + n + '.png').convert('RGB'); w, h = i.size; c = []
+        for s in range(6): x, y = .6573 * w, (.41296 + s * .03495) * h; p = i.crop((int(x - .001 * w), int(y - .005 * h), int(x + .001 * w) + 1, int(y + .005 * h))).resize((1, 1), Image.BOX).getpixel((0, 0)); c.append(p[0] - p[2])
+        if [k + 1 for k in range(6) if c[k] > 60] != [slot] or [k + 1 for k in range(6) if c[k] < -20] != [k for k in range(1, 7) if k != slot]: bad.append('%s: row %d should be the chosen one, the bars are %s' % (n, slot, c))
+    at(1, 'first'); press('up'); time.sleep(.5); at(6, 'up'); press('up'); time.sleep(.5); at(5, 'up_up'); press('down'); time.sleep(.5); at(6, 'down'); press('down'); time.sleep(.5); at(1, 'down_down'); press('up'); time.sleep(.5)
+    press('cross', r'DIALOG \d+: Quit the game'); press('circle', 'the player stays'); time.sleep(.6); last = 'cross'
+press(last, r'DIALOG \d+: Quit the game'); press('left'); press('cross', 'the player quits'); t = time.time()
 try: p.wait(15)
 except subprocess.TimeoutExpired: bad.append('the game did not end'); p.wait()
 took = time.time() - t; out = open(D + 'out.txt', errors='replace').read(); l = log()

@@ -69,7 +69,7 @@ SETTINGS AND SAVED GAMES
   can back up. Version 0.1.0 used "Saved Games" there too: those saves are
   still in it, but are not taken over.
   They stay when you install a new version.
-- To quit: the square button beside "Back" in the main menu or the pause menu
+- To quit: "Quit Game", the last row of the main menu, or the square button beside "Back" there and in the pause menu
   (F on the keyboard), or Alt+F4.
 
 KEYBOARD AND MOUSE

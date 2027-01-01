@@ -4,7 +4,7 @@
 // A page is drawn from a list of rows. A row is a record of 36 bytes: id, type (u16), text id (+8), setting (+16), text id of the explanation (+24), the rest FFFFFFFF. The page has eight places for them; the one of
 // the pause menu leaves out the second, which is never drawn there, so only places that the game has filled are used: seven, so each page of ours has seven rows: the game walks onto an empty place too and stops there.
 // Paper White and Peak Brightness are rows of the game's type 5, its own slider: the bar asks for a part of 1 (ED324), left and right go through EE060. The number stands in the row's name, which gets another text id whenever it changes.
-// "Quit Game" with the square button stands beside "Back" at the bottom of the main menu and of the pause menu: their lists have places for five rows only, all in use. It asks first, in the dialog of the console's system.
+// "Quit Game" is the sixth row of the main menu (sixth_row below), and with the square button it stands beside "Back" at the bottom of the main menu and of the pause menu, whose list has no free place. It asks first, in the dialog of the console's system.
 // TMX_TRACE_MENU=1: pages, their rows and the texts go into the log.
 #include "own.h"
 #include "controls.h"
@@ -28,7 +28,7 @@ static constexpr u32 SELECTED = 120, PAGE = 128, FROM = 132, ACTIVE = 100, LEAVI
 static constexpr u32 ROWS = 0x7170F000, SETTINGS = 0x7140F000, TEXTS = 0x492FF000, OUR_HEADING = TEXTS + 0xFFF, ITEM = 36;     // ours; the game has none in these ranges
 static u32 row_at(u32 page, u32 slot) { return page + 416 + slot * 12; }      // the record's address, and at +8 its flags
 static constexpr u32 MAIN_MENU = 0x64B00008, PAUSE_MENU = 0x64B0012A, BACK_TEXT = 0x492001A0;
-enum Kind { CHOICE, OPEN, SAFE, SLIDER }; enum Page { GAMES, RECOMP, RECOMP_DISPLAY, RECOMP_MORE };
+enum Kind { CHOICE, OPEN, SAFE, SLIDER }; enum Page { GAMES, RECOMP, RECOMP_DISPLAY, RECOMP_MORE, MAIN };
 struct Choice { const char *value, *label; };
 struct Row { Page page; const char *label, *help; Kind kind; const char* key; std::vector<Choice> choices; Page opens = GAMES; };
 static const std::vector<Row>& table() {
@@ -55,9 +55,10 @@ static const std::vector<Row>& table() {
         { RECOMP_MORE, "Night Mode", "Brings quiet and loud closer together, for playing at a low volume.", CHOICE, "night_mode", off_on },
         { RECOMP_MORE, "Vibration", "How strongly the controller shakes.", CHOICE, "vibration", { { "0", "Off" }, { "25", "25%" }, { "50", "50%" }, { "75", "75%" }, { "100", "100%" } } },
         { RECOMP_MORE, "Stick Deadzone", "Ignores small movements of the sticks. Raise it if a worn stick drifts.", CHOICE, "deadzone", { { "0", "Off" }, { "5", "5%" }, { "10", "10%" }, { "15", "15%" }, { "20", "20%" } } },
+        { MAIN, "Quit Game", "Leave the game and go back to Windows.", OPEN, "", {}, MAIN },
     }; return t;
 }
-static const u32 COUNT = 21;
+static const u32 COUNT = 22, QUIT_ROW = 21;
 // What the sliders can be, in nits
 static const std::vector<int>& steps_of(const Row& r) {
     static const std::vector<int> paper = [] { std::vector<int> v; for (int x = 80; x <= 500; x += 10) v.push_back(x); return v; }(), peak = [] { std::vector<int> v; for (int x = 250; x <= 4000; x += x < 1000 ? 50 : x < 2000 ? 100 : 250) v.push_back(x); return v; }(); return !strcmp(r.key, "hdr_peak") ? peak : paper;
@@ -124,8 +125,58 @@ static u32 with_quit(u8* m, u32 from) {                               // the gam
     std::u16string t = u"Quit Game ##BUT_MENUDEFAULTS      "; for (u32 a = from; t.size() < 0x700; a += 2) { u16 x = ld16(m + a); if (!x) break; t += (char16_t)x; }
     for (size_t i = 0; i <= t.size(); i++) st16(m + at + 2 * i, i < t.size() ? t[i] : 0); made_from = from; return made = at;
 }
+// The sixth row of the main menu. The game's layout has places for five; its menus with six are the same but for the frame, whose mesh has a shape for every size, and for the bottom piece and the explanation, which lie one row
+// lower. What is drawn is a tree: a list with its rows as groups (button, label, two bars: plain and chosen). Whenever the label of row five has been drawn, the sixth is drawn by the game's own functions: copies of the button of
+// row five and of the bars of row four (the stripes take turns), and as its label the text at the bottom left, which the main menu shows for an invitation only, and there are none here: a text owns its letters, so a copy of a label cannot say something else.
+static constexpr u32 LAST_LABEL = 0x49200DD4, QUIT_SLOT = 6, SCENE = 24, SPARE_TEXT = 200, PARENT = 0x2C, CHILD = 0x30, NEXT = 0x34, LOCAL_Y = 0xB4, WORLD = 0xC0, WORLD_Y = 0xF4, SHAPES = 0x104, RECORD = 0x108, SHOWN = 0x160, OWN = 0x1B0, LIGHT = 0x1F4, SHAPE = 0x25C, TEXT_ID = 832, OBJECT = 0x3A0;
+static constexpr float ROW = 0.55f, FIVE_ROWS = 3, SIX_ROWS = 5; static constexpr u32 QUIT_TEXT = TEXTS + 2 * QUIT_ROW;
+static std::atomic<u32> main_node;                                    // the main menu's page; the game's drawing thread reads it
+static u32 copies; static u64 drawn_at;                               // of the sixth row; the drawing thread's alone. Not 0: the copies hold things of the game
+static float real(u8* m, u32 a) { u32 x = ld32(m + a); float f; memcpy(&f, &x, 4); return f; }
+static void real(u8* m, u32 a, float f) { u32 x; memcpy(&x, &f, 4); st32(m + a, x); }
+static bool has_sixth(u8* m, u32 n) { return n && ld32(m + n + PAGE) == MAIN_MENU && items && ld32(m + row_at(n, QUIT_SLOT)) == item(QUIT_ROW); }      // only compared: the page may be gone
+static void add_sixth(u8* m, u32 n) {
+    u8 *first = m + row_at(n, 1) + 4, *last = m + row_at(n, QUIT_SLOT - 1) + 4, *own = m + row_at(n, QUIT_SLOT) + 4;      // the rows that up and down lead to
+    if (!id_in(m, n, QUIT_SLOT) && id_in(m, n, QUIT_SLOT - 1) && ld32(m + n + SPARE_TEXT) && first[0] == QUIT_SLOT - 1 && last[1] == 1 && prepare()) { st32(m + row_at(n, QUIT_SLOT) + 8, 0); st32(m + row_at(n, QUIT_SLOT), item(QUIT_ROW)); log("menu: Quit Game is in the main menu"); }
+    if (has_sixth(m, n)) { own[0] = QUIT_SLOT - 1; own[1] = 1; own[2] = own[3] = 0; first[0] = last[1] = QUIT_SLOT; }
+    main_node = n;
+}
+static bool in_main_menu(u8* m, u32 o) { const u32 n = main_node; if (!has_sixth(m, n)) return false; const u32 scene = ld32(m + n + SCENE); for (u32 i = 0; i < 16 && o; i++, o = ld32(m + o + PARENT)) if (o == scene) return true; return false; }
+static void walk(Ppu& c, u8* m, u32 o, u32 context, u32 mask) { const u64 lr = c.lr; c.r[3] = o; c.r[4] = context; c.r[5] = mask; c.r[6] = 0; g_code[(at_.walk - g_code_begin) / 4](c, m); c.lr = lr; }
+static void lower(u8* m, u32 o, float y) { for (u32 k : { WORLD_Y, 0x124u, 0x134u, 0x144u, 0x154u, 0x194u, 0x1A4u }) real(m, o + k, real(m, o + k) - y); }      // the place and the boxes that say whether it is in the picture
+static void give_back(Ppu& c, u8* m, u32 field) {                     // a counted object of the game, as its own code lets go of one
+    const u32 o = ld32(m + field); st32(m + field, 0); if (!o) return; volatile long* n = (volatile long*)(m + o + 4); long was, now; do { was = *n; now = (long)_byteswap_ulong((u32)_byteswap_ulong((u32)was) - 1); } while (_InterlockedCompareExchange(n, now, was) != was);
+    const s32 left = (s32)_byteswap_ulong((u32)now); if (left > 0) return; const u32 f = ld32(m + ld32(m + o) + 16); const u64 r2 = c.r[2], r3 = c.r[3], r4 = c.r[4], lr = c.lr; c.r[3] = o; c.r[4] = (u64)(s64)left; c.r[2] = ld32(m + f + 4); g_code[(ld32(m + f) - g_code_begin) / 4](c, m); c.r[2] = r2; c.r[3] = r3; c.r[4] = r4; c.lr = lr;
+}
+static void forget_copies(Ppu& c, u8* m) { if (drawn_at && GetTickCount64() - drawn_at > 200) { drawn_at = 0; for (u32 i = 0; i < 3; i++) { const u32 o = copies + i * 0x400, lights = ld32(m + o + LIGHT + 12); give_back(c, m, o + SHAPES); give_back(c, m, o + RECORD); memset(m + o + LIGHT, 0, 0x14);
+        if (lights) { const u64 r3 = c.r[3], lr = c.lr; c.r[3] = lights; g_code[(at_.lights_end - g_code_begin) / 4](c, m); c.r[3] = r3; c.lr = lr; } } if (traced()) log("menu: the sixth row's parts are given back"); } }      // another menu is drawn: nothing of the main menu's is held while the game puts it away
+static void sixth_row(Ppu& c, u8* m, u32 label) {
+    const u32 context = (u32)c.r[27], mask = (u32)c.r[26];            // of the tree's drawing, which has called the label's: it keeps them in these registers
+    const u32 row = ld32(m + label + PARENT), list = ld32(m + row + PARENT), n = main_node, spare = ld32(m + n + SPARE_TEXT), button = ld32(m + row + CHILD); u32 above = 0; if (!list || !button || button == label) return;
+    for (u32 o = ld32(m + list + CHILD), i = 0; o && i < 32; o = ld32(m + o + NEXT), i++) if (ld32(m + o + NEXT) == row) above = o; if (!above) return;
+    std::vector<u32> bars; for (u32 o = ld32(m + above + CHILD), i = 0; o && i < 8; o = ld32(m + o + NEXT), i++) if (ld32(m + o) != ld32(m + label)) bars.push_back(o); if (bars.size() != 2) return;
+    for (u32 o = ld32(m + row + NEXT), i = 0; o && i < 8; o = ld32(m + o + NEXT), i++) {      // what is drawn after the rows
+        if (real(m, o + SHAPE) == FIVE_ROWS) real(m, o + SHAPE, SIX_ROWS);                    // the frame
+        if (const u32 k = ld32(m + o + CHILD); k && real(m, o + LOCAL_Y) < -3.5f * ROW) { const float y = real(m, o + WORLD_Y) - (real(m, list + WORLD_Y) + real(m, o + LOCAL_Y) - ROW); lower(m, o, y); lower(m, k, y); }      // its bottom
+    }
+    if (!copies && !(copies = library_memory.take(0x1000, 0x1000))) return; drawn_at = GetTickCount64(); const bool chosen = ld32(m + n + SELECTED) == QUIT_SLOT; const u32 from[] = { bars[0], bars[1], button }; const bool seen[] = { !chosen, chosen, chosen };
+    for (u32 i = 0; i < 3; i++) if (seen[i]) {                        // each with a record of its own, which the game makes: that of the original is good for one drawing a picture
+        const u32 o = copies + i * 0x400, shapes = ld32(m + o + SHAPES), record = ld32(m + o + RECORD); u8 light[0x14]; memcpy(light, m + o + LIGHT, sizeof light); memcpy(m + o, m + from[i], OBJECT); st32(m + o + SHAPES, shapes); st32(m + o + RECORD, record); memcpy(m + o + LIGHT, light, sizeof light);
+        st32(m + o + CHILD, 0); st32(m + o + NEXT, 0); lower(m, o, (i < 2 ? 2 : 1) * ROW); real(m, o + SHOWN + 12, real(m, label + SHOWN + 12)); real(m, o + OWN + 12, 1); u8 before[OBJECT]; memcpy(before, m + o, OBJECT); walk(c, m, o, context, mask);
+        if (traced()) { static int said[3]; if (said[i] < 6) { std::string d; for (u32 k = 0; k < OBJECT; k += 4) if (ld32(before + k) != ld32(m + o + k)) { char b[40]; snprintf(b, sizeof b, " %X:%X>%X", k, ld32(before + k), ld32(m + o + k)); d += b; } if (!d.empty()) { said[i]++; log("menu: part %u changed%s", i, d.c_str()); } } }
+    }
+    if (ld32(m + spare + 0x14) & 0x80) return;                        // the game shows it itself
+    for (u32 k : { 0x2ACu, 0x2B0u, 0x2C0u, 0x2C4u, 0x2D8u, 0x2E0u, 0x2F0u, 0x2F4u, 0x2F8u, 0x2FCu, 0x328u, 0x32Cu, 0x330u, 0x334u, 0x35Cu, 0x384u, 0x38Cu, 0x170u }) st32(m + spare + k, ld32(m + label + k));      // how the letters stand
+    for (u32 k = WORLD; k < 0x1C0; k += 4) if (k < 0x100 || (k >= 0x120 && k < 0x170) || k >= 0x190) st32(m + spare + k, ld32(m + label + k)); lower(m, spare, ROW);
+    st32(m + spare + TEXT_ID, QUIT_TEXT); c.r[3] = spare; draw(c, m);
+}
+static bool explains(u8* m, u32 id) { if (id == ~0u || id == QUIT_TEXT + 1) return true; for (u32 i = 1; i < QUIT_SLOT; i++) if (const u32 r = ld32(m + row_at(main_node, i)); r && ld32(m + r + 24) == id) return true; return false; }      // ~0: written by the game itself
+static void explanation(u8* m, u32 o) {                               // of the chosen row, which the game writes into its text when another row of its own is chosen
+    const u32 n = main_node, slot = ld32(m + n + SELECTED); float y = -ROW; for (u32 k = o, i = 0; k && i < 16; k = ld32(m + k + PARENT), i++) y += real(m, k + LOCAL_Y); lower(m, o, real(m, o + WORLD_Y) - y);
+    if (slot == QUIT_SLOT) st32(m + o + TEXT_ID, QUIT_TEXT + 1); else if (ld32(m + o + TEXT_ID) == QUIT_TEXT + 1) if (const u32 r = slot >= 1 && slot < QUIT_SLOT ? ld32(m + row_at(n, slot)) : 0) st32(m + o + TEXT_ID, ld32(m + r + 24));
+}
 static TM_FUNC(own_comes) {
-    const u32 n = (u32)c.r[3]; comes(c, m); const u32 p = ld32(m + n + PAGE); page_shown = p;
+    const u32 n = (u32)c.r[3]; comes(c, m); const u32 p = ld32(m + n + PAGE); page_shown = p; if (p == MAIN_MENU) add_sixth(m, n); else if (p == PAUSE_MENU) main_node = 0;
     if (traced()) { std::string s; for (u32 i = 0; i <= SLOTS + 2; i++) { char b[40]; snprintf(b, sizeof b, " %X/%X", id_in(m, n, i), ld32(m + row_at(n, i) + 8)); s += b; } log("menu: page %X from %X, node %X, selected %u, rows%s", p, ld32(m + n + FROM), n, ld32(m + n + SELECTED), s.c_str()); }
     if (p == OPTIONS && adopt(m, n)) show(m, ld32(m + n + FROM) == SAFE_FRAME_PAGE ? page : GAMES);
 }
@@ -139,10 +190,13 @@ static void ours(Ppu& c, u8* m) {                                     // the but
         for (u32 i : rows_of(page)) for (auto& [k, fixed] : start) if (!strcmp(table()[i].key, k)) { std::string v = fixed; if (pc::Row r; table()[i].kind == CHOICE && pc::row(k, r) && r.original >= 0 && r.original < (int)r.choices.size()) v = r.choices[r.original].value;      /* what suits this PC, as at the first start */ if (pc::value(k) == v) continue; if (table()[i].kind == SLIDER) keep_nits(table()[i], v); else pc::keep(k, v); } log("menu: the defaults of this page"); sound(c, m, ACCEPT);
     }
 }
+static bool quit_chosen(u8* m, u32 n) {                               // cross on the sixth row; the game moves first when a direction comes with it
+    if (!(ld32(m + n + PRESSED) & 0x40) || !has_sixth(m, n)) return false; u32 slot = ld32(m + n + SELECTED); const u32 way = ld32(m + n + PRESSED + 4); if (slot >= 1 && slot <= QUIT_SLOT && way & 6) slot = ld8(m + row_at(n, slot) + (way & 2 ? 4 : 5)); if (slot == QUIT_SLOT) st32(m + n + SELECTED, slot); return slot == QUIT_SLOT;
+}
 static TM_FUNC(own_buttons) {
     const u32 n = (u32)c.r[3]; if (ld8(m + n + ACTIVE)) menu_hears(); if (traced()) if (u32 p = ld32(m + n + PRESSED), q = ld32(m + n + PRESSED + 4); p || q) { static u32 last; if (p != last) log("menu: page %X, pressed %X %X, selected %u, active %u, leaving %u", ld32(m + n + PAGE), p, q, ld32(m + n + SELECTED), ld8(m + n + ACTIVE), ld8(m + n + LEAVING)); last = p; }
     if (node && node == n && ld32(m + n + PAGE) == OPTIONS && ld8(m + n + ACTIVE) && !ld8(m + n + LEAVING)) { const u64 r3 = c.r[3], lr = c.lr; ours(c, m); if (page != GAMES) name_sliders(m); c.r[3] = r3; c.lr = lr; }
-    if (ld8(m + n + ACTIVE) && !ld8(m + n + LEAVING)) if (const u32 p = ld32(m + n + PAGE); page_shown = p, can_quit(p) && ld32(m + n + PRESSED) & 0x80) {
+    if (ld8(m + n + ACTIVE) && !ld8(m + n + LEAVING)) if (const u32 p = ld32(m + n + PAGE); page_shown = p, can_quit(p) && (ld32(m + n + PRESSED) & 0x80 || quit_chosen(m, n))) {
         const u64 r3 = c.r[3], lr = c.lr; for (u32 i = 0; i < 5; i++) st32(m + n + PRESSED + i * 4, 0); sound(c, m, ACCEPT); ask_to_quit(p == PAUSE_MENU); c.r[3] = r3; c.lr = lr; }
     buttons(c, m);
 }
@@ -158,7 +212,10 @@ static TM_FUNC(own_value) {
 }
 static TM_FUNC(own_draw) {                                            // it looks its text up again when the id at +832 changes
     u8* t = m + (u32)c.r[3] + 832; if (u32 id = ld32(t); id == HEADING || id == OUR_HEADING) if (u32 want = page == GAMES ? HEADING : OUR_HEADING; id != want) st32(t, want);
-    draw(c, m);
+    const u32 o = (u32)c.r[3], id = ld32(t); if (!in_main_menu(m, o)) { forget_copies(c, m); return draw(c, m); } const u64 lr = c.lr;
+    if (getenv("TMX_TRACE_MENU")) { static std::set<u32> seen; if (seen.size() < 200 && seen.insert(o).second) log("menu: text object %X, id %X, at %.2f %.2f, parent %X", o, id, real(m, o + 0xF0), real(m, o + WORLD_Y), ld32(m + o + PARENT)); }
+    if (explains(m, id)) explanation(m, o);
+    draw(c, m); if (id == LAST_LABEL) { const u64 r3 = c.r[3]; sixth_row(c, m, o); c.r[3] = r3; } c.lr = lr;
 }
 static u32 heading(u8* m, u32 from) {                                 // the game's heading with our word in it; what follows it are signs for the layout
     static u32 made_from, made; if (made_from == from) return made; std::u16string s; for (u32 at = from; s.size() < 200; at += 2) { u16 x = ld16(m + at); if (!x) break; s += (char16_t)x; }

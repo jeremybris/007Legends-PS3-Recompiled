@@ -17,6 +17,8 @@ namespace tmx::rt {
     X(slide, 0xEE060, 0xEF05C)                /* left or right on a slider */ \
     X(part_of, 0xED324, 0xEE1F0)              /* how far a slider is */ \
     X(sound, 0x100614, 0x1017B8)              /* plays a sound of the menu; only called */ \
+    X(walk, 0x69D2E4, 0x6A5F68)               /* draws a part of a picture with all below it; only called */ \
+    X(lights_end, 0x6F809C, 0x700EF4)         /* frees what a part keeps of its lights; only called */ \
     X(string_of, 0xA5EA88, 0xA69B50)          /* makes a string of the game; only called */ \
     X(logos, 0x8D5CD0, 0x8DF6A8)              /* a film is opened (intro.cpp) */ \
     X(thrown, 0x5768A4, 0x57F40C)             /* Lua gives an error to who called (scripts.cpp, as those below) */ \

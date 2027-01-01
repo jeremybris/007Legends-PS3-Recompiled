@@ -5,9 +5,9 @@ from pathlib import Path
 R = Path(__file__).resolve().parent.parent; wrong = 0
 def need(ok, text):
     global wrong; wrong += not ok; ok or print('WRONG  ' + text)
-rows = [(m[1], int(m[2], 16), int(m[3], 16)) for m in re.finditer(r'X\((\w+), 0x(\w+), 0x(\w+)\)', (R / 'src/places.h').read_text('utf8'))]; only_called = {'sound', 'string_of', 'lua_text', 'mission'}
+rows = [(m[1], int(m[2], 16), int(m[3], 16)) for m in re.finditer(r'X\((\w+), 0x(\w+), 0x(\w+)\)', (R / 'src/places.h').read_text('utf8'))]; only_called = {'sound', 'walk', 'lights_end', 'string_of', 'lua_text', 'mission'}
 listed = lambda *f: {int(l.split()[0], 16) for x in f for l in (R / x).read_text('utf8').splitlines() if l.split(';')[0].strip()}
-lists = listed('hooks.txt', 'patches.txt'), listed('hooks_101.txt', 'patches_101.txt'); need(len(rows) == 22, f'{len(rows)} rows'); used = ' '.join(p.read_text('utf8') for p in (R / 'src').glob('*.cpp'))
+lists = listed('hooks.txt', 'patches.txt'), listed('hooks_101.txt', 'patches_101.txt'); need(len(rows) == 24, f'{len(rows)} rows'); used = ' '.join(p.read_text('utf8') for p in (R / 'src').glob('*.cpp'))
 for n, *at in rows:
     need('at_.' + n in used, f'{n} is not used'); need(at[0] != at[1], f'{n}: the same in both')
     for k in (0, 1):

@@ -7,6 +7,7 @@ number() { "$1" --version 2>/dev/null | head -1 | sed 's/.*version \([0-9.]*\).*
 said=$(number "$L/bin/clang-cl.exe"); grep -q "Clang and LLD $said)" launcher/packaging/LICENCES.txt || end "LICENCES.txt does not name Clang '$said' (from $L)"
 [ -e "$PY/python.exe" ] && [ -e "$PY/python312.dll" ] || end "Python 3.12 is not in $PY: PYTHON=FOLDER"
 [ -e "launcher/packaging/007 Legends - Guide.pdf" ] || end "the guide is missing: docs/BUILDING.md, step 4"
+for x in launcher/packaging/guide/*.py launcher/packaging/guide/pictures/*.png; do [ $(($(stat -c %Y "$x") - $(stat -c %Y "launcher/packaging/007 Legends - Guide.pdf"))) -gt 300 ] && end "the guide is older than $x: docs/BUILDING.md, step 4"; done
 for x in "$d" "$d.zip" "$z" "$z.sha256"; do [ -e "$x" ] && end "$x is there already: remove it first"; done
 # make_release.ps1 looks for a folder called lib/clang/20: a copy of only what is packed, under that name (LICENCES.txt says the true version)
 [ "$(number $P/bin/clang-cl.exe)" = "$said" ] && [ -e $P/bin/lld-link.exe ] || { mkdir -p $P/bin $P/lib/clang/20 && cp "$L/bin/clang-cl.exe" "$L/bin/lld-link.exe" $P/bin/ && cp -r "$L"/lib/clang/${said%%.*}/include $P/lib/clang/20/ || exit 1; }

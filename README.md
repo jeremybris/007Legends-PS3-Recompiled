@@ -22,7 +22,7 @@ than an Intel Arc B390, and DLC in play. Online play does not work. The picture 
 
 You need Windows 10 or 11, a processor with AVX2, a graphics card with Vulkan 1.3, about 12 GB of free space, and:
 
-- your own copy of **007 Legends, BLUS30983**, decrypted: a disc image (.iso), or a folder with `PS3_GAME` in it
+- your own copy of **007 Legends, BLUS30983**, decrypted: a disc image (.iso, or packed as .chd), or a folder with `PS3_GAME` in it
 - your own [RPCS3](https://rpcs3.net) with the PS3 system software. It is used once, to decrypt the game's program
 - update 1.01 of the game, if you like. It is not needed, see below
 
@@ -42,6 +42,11 @@ The game is made as it is on the disc, or with update 1.01 if you have it. The s
 installed, or when it lies in the folder `updates or DLC` beside the program: the folder `BLUS30983`, or its package (.pkg).
 A package has not been tried yet, a folder has.
 
+**Installed in RPCS3 already? Then there is nothing to copy.** The setup looks for the folder `dev_hdd0` of your RPCS3 by itself
+and shows it in the line "RPCS3's hard disk". If it has the update, DLC or licences of this game, they are used from there, also
+those that you install later. "Change..." chooses another `dev_hdd0`, and "Leave out" does without; the update has its own
+line with its own "Leave out". Your `dev_hdd0` is only read.
+
 - **Already playing without it?** Put the update into `updates or DLC` and start the game. It asks once whether it shall be
   made again with the update. That takes several minutes, and your saved games and settings stay.
 - **Back to the version of the disc:** hold Shift while you start `007 Legends.exe`, press "Leave out" beside the update, and
@@ -51,8 +56,11 @@ A package has not been tried yet, a folder has.
 - **DLC that was bought needs its licence files (.rap), one for each DLC.** Put them into `updates or DLC` too, beside the
   folder or the packages of the DLC, and keep their names (such as `UP0002-BLUS30983_00-....rap`). At the next start your
   own RPCS3 unlocks the DLC with them, once; this port has no keys. They can also be added later. Without its .rap file a
-  DLC stays locked and is left out, because the game calls it damaged otherwise. With all six the game says "Additional
-  content found." and Mission Select also lists Skyfall.
+  DLC stays locked and is left out, because the game calls it damaged otherwise. Licences that RPCS3 has in its `dev_hdd0` are
+  found there. With all six, Mission Select also lists Skyfall.
+- **DLC that lies in the same folder as update 1.01** (`BLUS30983`) is only used together with the update. To play without the
+  update and with that DLC, put the DLC into `updates or DLC`: its package, or a folder `BLUS30983` without the update's
+  `USRDIR/EBOOT.BIN`.
 
 ### With RecompLauncher
 
@@ -61,9 +69,11 @@ steps 2 and 3, show the settings and keys on the game's page, and start the game
 launcher's folder for the game, saved games too (`recompdata/user`), because that is what it backs up. Saved games from
 `Saved Games\007 Legends` are not taken over.
 
-For update 1.01, choose it on the game's page or put it into `updates or DLC`; one that is only installed in RPCS3 is not used
-by itself. Then let RecompLauncher prepare the game again. To go back to the version of the disc, take it away from both places
-and prepare the game again.
+Update 1.01 is used if RPCS3 has it installed when the game is prepared for the first time. For a game that was made without it,
+choose the update on the game's page or put it into `updates or DLC`, and let RecompLauncher prepare the game again. Another
+`dev_hdd0` can be chosen there too. To go back to the version of the disc there: empty the field of the update, take it out of
+`updates or DLC`, and if RPCS3 has it installed, remove it there or choose a `dev_hdd0` without it. Then prepare the game again.
+Holding Shift does nothing under RecompLauncher.
 
 ### Settings
 
@@ -72,7 +82,9 @@ rate display, HDR with paper white and peak brightness, internal resolution, sou
 once. `007 Legends Configuration.exe` has the same settings outside the game, and the keys.
 
 The game starts in borderless fullscreen without the company logos. Alt+Enter or F11 switches to a window. "Quit Game" is
-the last row of the main menu; the square button beside "Back" does the same there and in the pause menu. With DLC the game starts without its page "Additional content found."; the DLC is there all the same. The game does not pause when you switch to another window: pause it first.
+the last row of the main menu; the square button beside "Back" does the same there and in the pause menu. With DLC the game
+starts without its page "Additional content found."; the DLC is there all the same. The game does not pause when you switch to
+another window: pause it first.
 
 ### Controls
 

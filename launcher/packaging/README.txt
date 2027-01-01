@@ -1,5 +1,5 @@
 007 Legends (PlayStation 3) - PC version
-Version 0.3.1, an early version
+Version 0.4.0, an early version
 
 WHAT THIS IS
 This program makes a PC version of the game out of your own copy.
@@ -9,8 +9,8 @@ It is not made or supported by the makers of the game.
 WHAT YOU NEED
 - Your own copy of 007 Legends for PlayStation 3, the North American edition.
   BLUS30983 stands on the disc and on the box. Other editions do not work.
-  The copy has to be decrypted: a disc image (.iso), or a folder with
-  PS3_GAME in it.
+  The copy has to be decrypted: a disc image (.iso, or packed as .chd), or a
+  folder with PS3_GAME in it.
 - RPCS3 with the PS3 system software. This version was made with system
   software 4.93. The setup uses RPCS3 once, to decrypt the program of the
   game. It works in a folder of its own and changes nothing in your RPCS3.
@@ -45,20 +45,34 @@ UPDATE AND DLC
   The setup finds the update when RPCS3 has it installed, or when it lies in
   the folder "updates or DLC" beside the program: the folder BLUS30983, or its
   package (.pkg). A package has not been tried yet, a folder has.
+- Installed in RPCS3 already? Then there is nothing to copy. The setup looks
+  for the folder dev_hdd0 of your RPCS3 by itself and shows it in the line
+  "RPCS3's hard disk". If it has the update, DLC or licences of this game,
+  they are used from there, also those that you install later. "Change..."
+  chooses another dev_hdd0, "Leave out" does without. The update has its own
+  line with its own "Leave out". Your dev_hdd0 is only read.
+- DLC that lies in the same folder as update 1.01 (BLUS30983) is only used
+  together with the update. To play without the update and with that DLC, put
+  the DLC into "updates or DLC": its package, or a folder BLUS30983 without the
+  update's USRDIR\EBOOT.BIN.
 - To add it later: put it into "updates or DLC" and start the game. You are
   asked once whether the game shall be made again with it. That takes several
   minutes. Your saved games and settings stay.
 - To go back: hold Shift while you start "007 Legends.exe", press "Leave out"
   beside the update, and install again.
-- With RecompLauncher: choose the update on the game's page, or put it into
-  "updates or DLC", and let RecompLauncher prepare the game again. One that is
-  only installed in RPCS3 is not used by itself. To go back, take it away from
-  both places and prepare the game again.
+- With RecompLauncher: an update that RPCS3 has installed is used when the game
+  is prepared for the first time. For a game that was made without it, choose
+  the update on the game's page, or put it into "updates or DLC", and let
+  RecompLauncher prepare the game again. Another dev_hdd0 can be chosen there
+  too. To go back to the disc's version there: empty the field of the update,
+  take it out of "updates or DLC", and if RPCS3 has it installed, remove it
+  there or choose a dev_hdd0 without it. Then prepare the game again. Holding
+  Shift does nothing under RecompLauncher.
 - DLC that was bought needs its licence files (.rap), one for each DLC. Put
   them into "updates or DLC" too, beside the folder or the packages of the
   DLC, and keep their names. At the next start your own RPCS3 unlocks the DLC
   with them, once. They can also be added later. Without its .rap file a DLC
-  stays locked.
+  stays locked. Licences that RPCS3 has in its dev_hdd0 are found there.
 
 SETTINGS AND SAVED GAMES
 - Settings: in the game under Options, Recomp (main menu and pause menu), or
@@ -69,8 +83,8 @@ SETTINGS AND SAVED GAMES
   can back up. Version 0.1.0 used "Saved Games" there too: those saves are
   still in it, but are not taken over.
   They stay when you install a new version.
-- To quit: "Quit Game", the last row of the main menu, or the square button beside "Back" there and in the pause menu
-  (F on the keyboard), or Alt+F4.
+- To quit: "Quit Game", the last row of the main menu, or the square button
+  beside "Back" there and in the pause menu (F on the keyboard), or Alt+F4.
 
 KEYBOARD AND MOUSE
   W A S D             Move

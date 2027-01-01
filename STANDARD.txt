@@ -2,7 +2,7 @@
 # One folder, one button. The player puts everything into one folder, in any order. The setup finds it, shows found / missing / optional, and installs.
 1.1 | open | the setup of the toolkit does this; to be seen in the trial installation of 0.1.0  # 177ed661
 # Needed: the player's own copy of the game, and the player's own RPCS3, which decrypts it. Optional: the game's update files; without them the game is 
-1.2 | open | own disc and own RPCS3, as the setup asks; an update of the game is not used  # 745f0f8e
+1.2 | open | own disc and own RPCS3, as the setup asks; update 1.01 and DLC are optional  # 745f0f8e
 # Never in your download: the game, updates, system software, keys, and no code translated from the game. That is made on the player's own device.
 1.3 | open | searched for in the finished package by check_release.py; the translation is made on the player's PC  # 84011b31
 # It can be stopped and goes on later, finds and repairs damaged files, updates an older version without touching saves and settings, needs no administr
@@ -20,7 +20,7 @@
 # Saved games lie where Windows keeps them: in "Saved Games" of the player's own user folder, in a folder with the game's name. Windows is asked where t
 1.10 | open | Saved Games\007 Legends, asked from Windows; saves of an older version are copied; under RecompLauncher in the folder it gives  # 8daa5ac2
 # A folder updates or DLC beside the program: packages (.pkg) and unpacked folders that the player puts there are added to the game at the next start, e
-1.11 | open | the folder is there and a made-up package was added; no real update or DLC of this game was tried, and an update of the program is refused  # c5eba5ab
+1.11 | open | the folder takes update 1.01 and the DLC with its licences, tried with real files, unpacked; the same out of an RPCS3 folder dev_hdd0 that was put together for the test; no real package (.pkg) was tried  # 795047e3
 # One real, large screenshot for every step, in the order the player does it, with marks on what to click and one or two short sentences. Somebody who h
 2.1 | open | the guide has pictures of the setup and the settings only, not of every step  # 7416c853
 # From the unpacked download to the first match: the one folder, RPCS3 and its system software, the setup window (all found; something missing), what Wi
@@ -50,7 +50,7 @@
 # Every game has its own look, in every part the player sees. Background, panels, colours and lettering of the settings program and the setup, the quest
 3.10 | open | own colours, lettering, pointer and icon; pages of the game's own menu are the game's  # aa985851
 # "Exit to desktop" in the game's own menu. A console game has no way to the desktop. It asks first, with "no" chosen and with what is lost, and it lets
-3.11 | open | Quit Game beside Back in the main menu and the pause menu, No chosen; not in the menus of other modes  # 484a1b2e
+3.11 | open | Quit Game as the last row of the main menu and beside Back there and in the pause menu, No chosen; not in the menus of other modes  # 484a1b2e
 # Updates from inside the game. A row "Check for updates" in PC SETTINGS and in the Configuration program: it shows the new version and what has changed
 3.12 | open | not there: a new version comes from the release page  # 442b908a
 # The device used last leads. Moving the mouse shows the pointer until a controller is used. A shaking table or a drifting stick switches nothing. In a 
@@ -96,7 +96,7 @@
 # The field of view and wide pictures change everything together: world, weapon, hands, sights and marks, in the campaign and in multiplayer. Each camer
 5.12 | open | not there: the picture stays 16:9 with the field of view of the console  # 2489e62a
 # The number 1.0.0 is for the finished, public version only. Everything before it is "test 1", "test 2" and so on. A number is given once: a changed fil
-6.1 | open | this version is 0.1.2 and called an early version  # 84ac95dd
+6.1 | open | this version is 0.4.0 and called an early version  # 84ac95dd
 # Real play by an automatic player, not only timed button presses. Sound is judged by what really goes out.
 6.2 | open | scripts press buttons and look at pictures; no automatic player  # 6b77bb5e
 # Controllers are listed honestly: tried with a real one, with a pretended one, or only known from a list.
@@ -108,7 +108,7 @@
 # The game goes online only when the player asks for a download.
 6.6 | open | no download by the game itself; online calls answer that there is no network  # 1ab88526
 # A release is refused as long as standard.py release GAME_FOLDER doesn't say "ready". Each test version too: standard.py handover GAME_FOLDER has to sa
-6.7 | open | not ready for 1.0.0; that is why this is 0.1.2  # 760bbcc6
+6.7 | open | not ready for 1.0.0; that is why this is 0.4.0  # 760bbcc6
 # The public page says only what is true: what was tried on which hardware, and what isn't there.
 6.8 | open | the page lists what was tested on which PC and what was not  # faa04352
 # The drive stays clean: test installations and old builds go after every release. Sources, notes, recordings and evidence of unsolved faults stay.

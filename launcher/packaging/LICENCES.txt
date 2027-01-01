@@ -10,9 +10,9 @@ The port's own code, art and icon ........ GPL-3.0                              
 with one more permission for DLSS, XeSS and FSR                                         GPL-3.0-additional-permission.txt
 
 The source code of this version, which you may use, change and pass on under that licence:
-  the port ............................... https://github.com/jeremybris/007Legends-PS3-Recompiled (tag v0.3.1)
+  the port ............................... https://github.com/jeremybris/007Legends-PS3-Recompiled (tag v0.4.0)
   the toolkit it is built with ........... https://github.com/jeremybris/ps3-porting-playbook
-                                           at commit aa11f86d1199441f204bc8dc56a29ae74f1c8398
+                                           at commit 28f9f03bf6f52231b11a8da113a25f36eaaa03d3
                                            Copyright (C) 2026 Simon3Sarkis and contributors
 
 The setup window, the pause menu, the mouse pointer and the performance overlay come
@@ -27,6 +27,9 @@ Inside the programs:
   Dear ImGui 1.92.5 ...................... MIT, Copyright (c) 2014-2025 Omar Cornut     imgui.txt
   AMD FidelityFX FSR 3 (not used yet) .... MIT, Copyright (c) Advanced Micro Devices     AMD-FSR3.txt
   SDL 3.5.0 (controllers) ................ zlib, Copyright (c) 1997-2026 Sam Lantinga   SDL3.txt
+  libchdr (reads disc images packed as .chd) BSD 3-Clause, Copyright Romain Tisserand, Aaron Giles  libchdr.txt
+                                           with miniz (MIT), zstd (BSD 3-Clause, Meta Platforms),
+                                           dr_flac (MIT No Attribution), LZMA SDK (public domain)  (same file)
   Nightdial (font of the titles) ......... made from Anton; SIL Open Font License 1.1    title-font.txt
   The icon ............................... drawn for this port by an AI (Claude), GPL-3.0      GPL-3.0.txt
   Inter (font of the texts) .............. SIL Open Font License 1.1, Copyright (c) 2016

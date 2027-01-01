@@ -39,7 +39,7 @@ static const std::vector<Row>& table() {
         { RECOMP, "Frame Rate", "Frames per second. The original runs at 60. Lower it if the game slows down.", CHOICE, "frame_rate", { { "30", "30 fps" }, { "60", "60 fps" }, { "90", "90 fps" }, { "120", "120 fps" }, { "144", "144 fps" }, { "display", "Display" } } },
         { RECOMP, "VSync", "Waits for the display before showing a frame. OFF can tear.", CHOICE, "vsync", off_on },
         { RECOMP, "Fullscreen", "OFF runs the game in a window. Alt+Enter or F11 switches at any time.", CHOICE, "screen_mode", off_on },
-        { RECOMP, "Show Frame Rate", "Shows the frames per second in a corner. Advanced adds processor, graphics card and memory. F2 switches at any time.", CHOICE, "overlay", { { "off", "Off" }, { "basic", "On" }, { "advanced", "Advanced" } } },
+        { RECOMP, "Show Frame Rate", "Shows the frames per second in a corner. Advanced adds processor, graphics card and memory. F2 switches at any time.", CHOICE, "overlay", { { "off", "Off" }, { "basic", "On" }, { "advanced", "Advanced" }, { "counter", "Counter" } } },
         { RECOMP, "HDR and Display", "HDR, paper white, peak brightness, internal resolution and window size.", OPEN, "", {}, RECOMP_DISPLAY },
         { RECOMP, "More Settings", "Sound, controller, safe frame and start-up.", OPEN, "", {}, RECOMP_MORE },
         { RECOMP_DISPLAY, "HDR", "Fire, lamps and sparks shine brighter than white. Needs an HDR display and HDR switched on in Windows.", CHOICE, "hdr", off_on },

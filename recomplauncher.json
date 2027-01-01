@@ -8,7 +8,7 @@
       "id": "game",
       "role": "game",
       "label": "Your own disc of 007 Legends (BLUS30983)",
-      "help": "A decrypted disc image (.iso), or the folder that holds PS3_GAME. A folder is used where it is.",
+      "help": "A decrypted disc image (.iso or .chd), or the folder that holds PS3_GAME. A folder is used where it is.",
       "formats": [
         {
           "type": "folder"
@@ -16,7 +16,8 @@
         {
           "type": "file",
           "extensions": [
-            "iso"
+            "iso",
+            "chd"
           ]
         }
       ],
@@ -30,7 +31,7 @@
       "id": "update",
       "role": "update",
       "label": "Update 1.01",
-      "help": "RPCS3's folder, the folder BLUS30983 in its dev_hdd0/game, or a folder with the update's package (.pkg). Without it the game is made as it is on the disc. One that lies in the folder \"updates or DLC\" is used without being picked.",
+      "help": "RPCS3's folder, the folder BLUS30983 in its dev_hdd0/game, or a folder with the update's package (.pkg). Without it the game is made as it is on the disc. One that lies in the folder \"updates or DLC\" is used without being picked, and so is one that RPCS3 has installed when the game is made for the first time.",
       "formats": [
         {
           "type": "folder"
@@ -54,6 +55,18 @@
           "type": "folder"
         }
       ]
+    },
+    {
+      "id": "hdd",
+      "role": "other",
+      "label": "RPCS3's hard disk (dev_hdd0)",
+      "help": "The folder dev_hdd0 of your RPCS3. Updates, DLC and licences that RPCS3 has for this game are taken from it, as from the folder \"updates or DLC\". It is only read. Left empty, that of your RPCS3 is used if it has something for the game.",
+      "formats": [
+        {
+          "type": "folder"
+        }
+      ],
+      "optional": true
     }
   ],
   "prepare": {
@@ -65,6 +78,7 @@
       "--game={input:game}",
       "--update={input:update}",
       "--decrypt={input:decrypt}",
+      "--hdd={input:hdd}",
       "--data",
       "{data}"
     ],
@@ -1294,6 +1308,29 @@
       ],
       "defaults": {
         "controls/dead_zone": "0"
+      }
+    },
+    {
+      "id": "swap_shoulders",
+      "label": "Shoulder buttons",
+      "help": "Which of the buttons behind the controller does what.",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "As on the console (original)",
+          "set": {
+            "controls/swap_shoulders": "off"
+          }
+        },
+        {
+          "label": "Swapped",
+          "set": {
+            "controls/swap_shoulders": "on"
+          }
+        }
+      ],
+      "defaults": {
+        "controls/swap_shoulders": "off"
       }
     },
     {
